@@ -16,9 +16,9 @@ attention board. You talk to it the way you'd talk to a colleague who has alread
 ## Choose a path
 
 Hermes supplies the model connection, conversations, skills, scheduling and approvals. CE adds deterministic
-ranking, explicit coverage gaps, durable evidence and decisions, and reviewable IaC proposals. The payoff is a
-repeatable triage workflow whose evidence lives in your storage and whose decisions you can look up later. A
-generic AWS chat can answer one-off questions; CE keeps the queue and the reasoning across sessions. It doesn't
+ranking, explicit coverage gaps, durable evidence and decisions, and reviewable IaC proposals. Together they
+make a repeatable triage workflow: evidence lives in your storage, and decisions can be looked up later. A
+generic AWS chat answers one-off questions; CE keeps the queue and the reasoning across sessions. It doesn't
 add detectors, replace your AWS security services, or tell you an account is secure.
 
 | | Docker workstation | AWS Spot |
@@ -35,8 +35,8 @@ Docker workstation runs alongside your existing install without changing it.
 
 ## What "ready" means
 
-- The dashboard opens on the `remedigenius` profile with a model configured (validated: `deepseek-v4.1-flash`).
-  Without a working model key the desk still scans, but it can't chat. Never paste a key into chat.
+- The dashboard opens on the `remedigenius` profile with a model configured.
+  Without a working model key CE still scans, but it can't chat. Never paste a key into chat.
 - The first scan has run — about 3 minutes after start, then every 6 hours. `/triage` shows it.
 - `rgtriage doctor` reports durable storage healthy (a commit watermark, no buffered raw objects). If it says
   degraded or blocked, read [docs/RECOVERY.md](docs/RECOVERY.md) before you rely on an answer.
@@ -49,7 +49,7 @@ Docker workstation runs alongside your existing install without changing it.
 ## Before you rely on it
 
 Read [docs/LIMITS.md](docs/LIMITS.md) for what is and isn't covered and what reaches your model provider. Then
-tell the desk what matters: open the Knowledge tab. *Overview → What the desk is missing* lists the gaps that
+tell CE what matters: open the Knowledge tab. *Overview → What the desk is missing* lists the gaps that
 change priorities — unowned P1/P2 resources, accounts without a description. Add applications, accounts, teams
 and accepted risks, import your runbooks and policies, and approve what the agent drafts
 ([docs/KNOWLEDGE.md](docs/KNOWLEDGE.md)). IaC repository paths and regions stay in `triage.yaml`.

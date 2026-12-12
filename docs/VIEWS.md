@@ -1,6 +1,6 @@
 # Explore views: timeline, campaign, graph
 
-The desk answers three exploration questions — what happened to a finding, where a campaign stands, and what is related
+RemediGenius answers three exploration questions: what happened to a finding, where a campaign stands, and what is related
 to an entity. Each answer carries its own completeness and cutoff, because an operations screen that hides those is worse
 than no screen (CE-23).
 
@@ -41,7 +41,7 @@ stated:
   stored member states. A page count is never presented as a computed count.
 
 A campaign that is not committed, or that this installation may not read, returns a `state` of `unavailable` or `denied`
-with `usable_for_decision: false` — not an empty success.
+with `usable_for_decision: false`, not an empty success.
 
 ## Graph exploration
 

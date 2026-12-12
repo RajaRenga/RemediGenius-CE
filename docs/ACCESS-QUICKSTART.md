@@ -1,4 +1,4 @@
-# Connect your AWS landscape
+# Connect your AWS accounts
 
 For where Hermes runs, instance-profile permissions, role assumption and its limits, see
 [How CE permissions work](PERMISSIONS.md), including existing-role collisions and regional SCPs.
@@ -7,7 +7,7 @@ See the [account-access diagram](diagrams/user-reference/account-access.html) fo
 and delegated findings versus member investigations; the [operator reference](USER-ARCHITECTURE.md)
 places access setup in the full deployment and data flow.
 
-Use this procedure after installing the desk with [existing Hermes](LOCAL-HERMES.md),
+Use this procedure after installing CE with [existing Hermes](LOCAL-HERMES.md),
 [Docker](WORKSTATION.md), or [Spot](../deploy/aws-single/README.md). You don't need account IDs or roles
 from another deployment. The preparation tool uses Python's standard library and makes **no AWS calls**.
 
@@ -20,7 +20,7 @@ do not mix its commands with older templates. They are included in the next sour
 | Your AWS setup | What you need |
 | --- | --- |
 | One account, bundled Spot installation | Local audit role is provisioned by Terraform; check discovery permissions when upgrading |
-| Existing Hermes/workstation | Use your chosen AWS profile; prefer an explicit read role instead of administrator credentials. The runtime identity to trust is the identity the desk's AWS calls use — with `--read-role-arn` that is the read role, and it needs the caller grant in [the permission contract](MULTI-ACCOUNT.md#both-sides-of-role-assumption) |
+| Existing Hermes/workstation | Use your chosen AWS profile; prefer an explicit read role instead of administrator credentials. The runtime identity to trust is the identity CE's AWS calls use: with `--read-role-arn` that is the read role, and it needs the caller grant in [the permission contract](MULTI-ACCOUNT.md#both-sides-of-role-assumption) |
 | Organization without delegation | One runtime identity, member read roles in selected target accounts |
 | One security administrator | A reader in that account for associated findings; member roles for investigations |
 | Separate security administrators | Configure each administrator's reader ARN and regions; no need to relocate Hermes |
@@ -31,14 +31,14 @@ does not grant StackSets administration. Enabling Security Hub, GuardDuty or Ins
 
 ## 2. Identify the actual runtime and its current access
 
-In the desk's credential environment, run:
+In CE's credential environment, run:
 
 ```sh
 rgtriage onboarding --json > onboarding.json
 ```
 
 For native Hermes, activate the environment/profile that runs rgtriage. For containers, run the command in the
-desk environment using the deployment's documented command route; do not substitute your laptop's administrator
+CE environment using the deployment's documented command route; do not substitute your laptop's administrator
 credentials. Move the JSON report to a private working directory if preparing the packet on another computer.
 
 Review `reader_arn`, organization, member-role name, role checks and discovery errors. The trusted caller is the
@@ -56,7 +56,7 @@ The bundled Spot installation's own account already has a local audit role and n
 python tools/prepare_access.py --report onboarding.json --accounts 111122223333 444455556666 --region us-east-1 --output .rgce/access-review
 ```
 
-This defaults to a **normal stack/change set per account**, suitable for standalone accounts or small organizations.
+This defaults to a normal stack/change set per account, suitable for standalone accounts or small organizations.
 For a service-managed StackSet, additionally supply an approved root/OU:
 
 ```sh
@@ -94,7 +94,7 @@ See [the full permission contract](MULTI-ACCOUNT.md#exactly-which-roles-and-perm
 
 After approval, a deployment operator runs the reviewed commands from inside the output directory, with the correct
 target/management credentials. Normal-stack commands prepare change sets without executing them. The StackSet
-instance command actually deploys roles. Hermes and the desk never receive these deployment permissions.
+instance command actually deploys roles. Hermes and CE never receive these deployment permissions.
 
 ## 5. Verify as the runtime, not the deployment operator
 
@@ -112,5 +112,5 @@ Review disabled, denied, unavailable and partial scopes. A quiet board or succes
 The optional [runtime access probe](../tools/runtime_access_check.py) checks bounded collection without committing
 a production scan. Validation limits distinguish live tests from controlled scenarios.
 
-For delegated findings-only access, start with the working administrator reader and add member roles later. The desk
+For delegated findings-only access, start with the working administrator reader and add member roles later. CE
 must keep investigation gaps visible until those roles work. No architecture change or agent per account is required.

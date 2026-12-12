@@ -1,10 +1,10 @@
-# Permissions and credential boundaries — RemediGenius Community Edition
+# Permissions and credential boundaries: RemediGenius Community Edition
 
-The rule in the isolated EC2 deployment: **AWS credentials stay on the desk/host side; target-account
+The rule in the isolated EC2 deployment: **AWS credentials stay on the desk service/host side; target-account
 investigation is read-only.** Storage commits, checkpoint writes and Athena query execution are separate,
 scoped operational permissions. The Hermes container never holds AWS credentials.
 
-Default managed AWS MCP investigation also runs inside the desk, using the selected explicit audit role.
+Default managed AWS MCP investigation also runs inside the desk service, using the selected explicit audit role.
 The agent still supplies only structured service/operation/parameters; CE enforces its read guard and SDK
 validation before constructing a fixed remote API call. No arbitrary scripts, presigned-URL tools, new IAM
 grants to the target-account audit role or credential mounts are introduced. See [AWS connections](AWS-CONNECTIONS.md)
@@ -13,11 +13,11 @@ for limits and validation.
 Default Athena analytics uses a distinct role assumed by the host. It permits query execution/results/cancellation
 only in the deployment's workgroup, Glue metadata reads in its database, warehouse reads, and writes only to
 `analytics-results/`. The workgroup forces encryption and a 100 MiB scan cap per query. It cannot write the
-warehouse or read raw evidence/checkpoints. Fixed report SQL is compiled by the desk; the model cannot submit SQL.
+warehouse or read raw evidence/checkpoints. Fixed report SQL is compiled by RemediGenius; the model cannot submit SQL.
 
 ## Read-only enforcement (all deployments)
 
-1. **Code:** every boto3 session the desk creates carries a `before-call` hook that refuses any operation that is not
+1. **Code:** every boto3 session RemediGenius creates carries a `before-call` hook that refuses any operation that is not
    Describe/Get/List/BatchGet/Lookup/Search or a policy evaluation (IAM `SimulatePrincipalPolicy`/`SimulateCustomPolicy`,
    Access Analyzer `CheckNoPublicAccess`/`CheckAccessNotGranted`/`CheckNoNewAccess`/`ValidatePolicy`, which return a
    verdict and change nothing), and also refuses reads that return secrets or data (`GetSecretValue`,
@@ -26,7 +26,7 @@ warehouse or read raw evidence/checkpoints. Fixed report SQL is compiled by the 
 2. **IAM:** the deployments read through a role with `SecurityAudit` + `ViewOnlyAccess`, an allow for the policy
    evaluations above (`EvaluatePoliciesWithoutChanges`) and an explicit deny on credential and data reads. The agent's
    AWS reads also refuse calls that return credentials (`AssumeRole*`, `GetSessionToken`, `GetFederationToken`).
-3. **Agent surface:** the agent can only send the desk a fixed list of triage commands over a Unix socket. It has no
+3. **Agent surface:** the agent can only send RemediGenius a fixed list of triage commands over a Unix socket. It has no
    shell, cannot read credential files, and can write only to its proposals folder.
 
 ## Spot ([iam.tf](../deploy/aws-single/iam.tf))
@@ -44,11 +44,11 @@ through SSM port forwarding, which needs `ssm:StartSession` on the instance.
 The S3 bucket holds raw AWS responses, the Iceberg warehouse and Hermes home checkpoints, which may include the model
 key. Restrict access to the whole bucket.
 
-**The Glue grant is on the EC2 instance role, not the audit role.** The instance role is assumed by the host and the
-desk through instance metadata; it is the only identity that writes the CE catalog. The grant names the catalog ARN,
+**The Glue grant is on the EC2 instance role, not the audit role.** The instance role is assumed by the host and
+RemediGenius through instance metadata; it is the only identity that writes the CE catalog. The grant names the catalog ARN,
 only the database `<name>` and only tables under `<name>/*`, and allows: `GetDatabase`, `GetTables`, `GetTable`,
 `CreateTable`, `UpdateTable`, `DeleteTable`, the partition reads/batches. `CreateDatabase` is not allowed: Terraform
-creates the database, and the desk verifies it with `GetDatabase` before creating tables. An explicit deny blocks
+creates the database, and RemediGenius verifies it with `GetDatabase` before creating tables. An explicit deny blocks
 `CreateDatabase`, `DeleteDatabase`, crawlers, jobs, development endpoints, security configurations and catalog resource
 policies, so a future broad policy cannot turn the instance into a Glue/ETL administrator. It cannot read or change
 another Glue database.
@@ -68,5 +68,5 @@ surface and needs its own Spot validation; it is a possible follow-up, not part 
 
 ## Existing Hermes ([LOCAL-HERMES.md](LOCAL-HERMES.md))
 
-The desk runs as a subprocess of Hermes using your AWS profile. The botocore guard and the agent's guards apply, but
+The engine runs as a subprocess of Hermes using your AWS profile. The botocore guard and the agent's guards apply, but
 there is no process separation. Use a read-only profile.

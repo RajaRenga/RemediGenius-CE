@@ -4,7 +4,7 @@ CE uses Hermes connections to retrieve selected material, and its knowledge work
 concepts and require human review. A configured connector is not proof of successful authentication, content retrieval
 or reliable answers. See [knowledge management](KNOWLEDGE.md) and [MCP capabilities](MCP-CAPABILITIES.md).
 
-## Bring a source into the desk
+## Bring a source into RemediGenius
 
 1. Connect the provider through Hermes connection management, with access limited to the intended material.
 2. Verify a representative document read. Public AWS documentation describes service behavior, not account state.

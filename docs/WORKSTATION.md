@@ -8,7 +8,7 @@ Run RemediGenius-CE on your own machine to try it against a real AWS account. No
   (`python -m pip install boto3`)
 - An AWS CLI profile that can read your security services. **Recommended:** a read-only role with the AWS managed
   policies `SecurityAudit` and `ViewOnlyAccess`, passed as `--read-role-arn`.
-- A model API key for an OpenAI-compatible endpoint (validated: `deepseek-v4.1-flash`)
+- A model API key for an OpenAI-compatible endpoint
 
 ## Start
 
@@ -32,7 +32,7 @@ RemediGenius-CE is running: http://127.0.0.1:9125/chat?profile=remedigenius
 Get the dashboard login with `python tools/workstation.py login`. It is stored in `~/RemediGenius-CE/login.json`;
 keep it out of chat and screenshots. Say "hi".
 
-The **Knowledge** tab (next to Chat) is where you tell the desk what matters: owners, critical applications and
+The **Knowledge** tab (next to Chat) is where you tell RemediGenius what matters: owners, critical applications and
 accounts, accepted risks, policies and runbooks. Importing PDF or Office files installs the open-source converter
 markitdown into the Hermes volume on first use (about 350 MB, needs internet once). See [KNOWLEDGE.md](KNOWLEDGE.md).
 

@@ -1,6 +1,6 @@
 # Serving RemediGenius through native Hermes interfaces
 
-CE targets Hermes 0.23.1. The native interfaces below keep the existing agent and desk architecture.
+CE targets Hermes 0.23.1. The native interfaces below keep the existing agent and CE architecture.
 No endpoint was enabled or exposed during this review.
 
 ## Community workflow recipe
@@ -29,7 +29,7 @@ show the exact action to the operator and submit their choice to `.../<run_id>/a
 `{"choice":"once"}` or `{"choice":"deny"}` (include the request ID when supplied). Never automatically
 approve a run merely because an API request was authenticated. Native runs also support `.../<run_id>/stop`.
 
-Treat this API key as full access to this single-operator desk. It is not a public multi-tenant API.
+Treat this API key as full access to this single-operator RemediGenius installation. It is not a public multi-tenant API.
 Authentication failure returns 401. Read-only investigations remain separate from human-approved triage
 decisions; cloud writes remain prohibited by CE's guarded AWS interface.
 

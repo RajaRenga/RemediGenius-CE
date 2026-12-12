@@ -17,8 +17,8 @@ A tag, a platform string or a repository name is refused as an identity: `Image`
 ## Package origin
 
 `origin_for(path)` classifies the installed path: base-image paths (`/usr/`, `/bin/`, `/lib/`, `...`) are **base**,
-anything else is **application**, and no path means **unknown**. That distinction is what makes "patch the application"
-different from "rebuild the base image", and `inherited()` / `application()` expose the two sets.
+anything else is **application**, and no path means **unknown**. That distinction separates "patch the application"
+from "rebuild the base image", and `inherited()` / `application()` expose the two sets.
 
 Origin is never inferred from the package name.
 
@@ -32,8 +32,8 @@ way: a base image is only claimed when a `sha256:` digest of one was actually ob
 
 `derive(image, packages, workloads)` returns CE-19 assertions:
 
-- `image contains package` — `ce.image-contains-package/v1`
-- `workload runs image` — `ce.workload-runs-image/v1`
+- `image contains package`: `ce.image-contains-package/v1`
+- `workload runs image`: `ce.workload-runs-image/v1`
 
 Both are `derived` (never `observed`), carry the derivation version, and are deterministic: the same lineage produces the
 same assertion ids, so replaying ingestion cannot duplicate edges.

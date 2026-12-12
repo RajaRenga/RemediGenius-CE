@@ -2,7 +2,7 @@
 
 Unreleased, evaluated on the disposable Spot lab on 2026-11-02 (UTC).
 
-The standard EC2 deployment uses **managed AWS MCP investigation transport by default** behind the existing `rg_triage aws` command.
+The standard EC2 deployment uses managed AWS MCP investigation transport by default behind the existing `rg_triage aws` command.
 The operator reuses an explicit audit role; the agent does not receive AWS credentials, a script interpreter,
 or another collection of AWS tools. Scheduled collection, scoring and storage remain on the direct SDK path.
 
@@ -11,7 +11,7 @@ or another collection of AWS tools. Scheduled collection, scoring and storage re
 | Deployment | Recommended starting point | Optional next step |
 | --- | --- | --- |
 | CE on AWS | Managed MCP using the existing audit role; no extra sign-in | Installed automatically at boot; installer below is for repair/rollback |
-| Individual workstation | Existing AWS SSO profile plus explicit scoped audit role | Install the `aws-mcp` package extra in the desk environment and opt in via triage.yaml |
+| Individual workstation | Existing AWS SSO profile plus explicit scoped audit role | Install the `aws-mcp` package extra in the CE environment and opt in via triage.yaml |
 | Standalone native MCP client | Restricted identity, official vendor connection | OAuth can simplify sign-in, but CE/Hermes OAuth onboarding is not yet certified |
 | Multiple accounts | Existing member-role onboarding and explicit target account | Managed reads use that selected role; no implicit default when several accounts are available |
 
@@ -33,7 +33,7 @@ aws_investigation:
 ```
 
 Every selected account needs an explicit `role_arn`. The endpoint region selects the managed service; the
-read's region selects the actual resources. Credentials are assumed afresh per invocation in the desk.
+read's region selects the actual resources. Credentials are assumed afresh per invocation in the desk service.
 Run `doctor` to see configuration and account coverage, then verify one real read such as
 `aws ec2 describe_regions --region us-east-1`. The evidence line must identify `transport managed AWS MCP`.
 Configuration, handshake and successful evidence are deliberately separate checks.
@@ -56,7 +56,7 @@ unverified even if it returns no continuation token. This does not replace colle
 
 ## Prompt size and useful integrations
 
-The account transport adds **zero model-facing tool schemas**. The existing small routing skill loads
+The account transport adds zero model-facing tool schemas. The existing small routing skill loads
 `references/aws-connection.md` only for connection/access questions. AWS documentation and specialist skills
 remain on-demand through the public AWS Knowledge connection. No full vendor skill/catalog copy is injected.
 Keep public Knowledge available independently: account credential expiry must not break public guidance.
@@ -64,8 +64,8 @@ Do not enable a duplicate authenticated documentation catalog alongside it.
 
 | Candidate | Use only when this gap exists | Default |
 | --- | --- | --- |
-| Managed AWS MCP | Structured live configuration reads through the desk | Standard EC2 path, qualified on lab |
-| Managed EKS/ECS | Cluster/container investigation beyond the desk's metadata reads | Not installed; scope Kubernetes access and log/data permissions separately |
+| Managed AWS MCP | Structured live configuration reads through the desk service | Standard EC2 path, qualified on lab |
+| Managed EKS/ECS | Cluster/container investigation beyond the desk service's metadata reads | Not installed; scope Kubernetes access and log/data permissions separately |
 | Managed SageMaker | ML-specific operations beyond security triage | Not installed |
 | AWS Labs CloudWatch/CloudTrail | A required supported diagnostic workflow unavailable through existing reads | Not installed; log content is outside the current metadata boundary |
 | AWS Pricing / Billing | Cost of a proposed change / actual spend | Separate opt-in workflows; price is not observed spend |

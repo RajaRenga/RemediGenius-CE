@@ -6,16 +6,16 @@ For deployment choices, operator responsibilities and configuration, start with 
 
 RemediGenius Community Edition (RemediGenius-CE) splits the work in two:
 
-- **Deterministic work**, done by the desk service (`rgtriage`): collecting findings, normalizing, deduplicating,
+- Deterministic work, done by the desk service (`rgtriage`): collecting findings, normalizing, deduplicating,
   scoring, grouping, locating IaC, validating Terraform, saving state.
-- **Judgment**, done by the agent (Hermes with the `remedigenius` profile): briefing you, investigating, asking the one
-  question that matters, and writing the code change.
+- Judgment, done by the agent (Hermes with the `remedigenius` profile): briefing you, investigating, asking one
+  clarifying question, and writing the code change.
 
 No custom agent runtime: Hermes provides chat, the dashboard, skills, memory, schedules and messaging. RemediGenius-CE
-adds the desk package, a profile with task-specific skills and plugins, and dashboard workflows.
+adds the `rgtriage` package, a profile with task-specific skills and plugins, and dashboard workflows.
 Organization knowledge is one Open Knowledge Format bundle ([KNOWLEDGE.md](KNOWLEDGE.md)).
 
-The standard EC2 deployment enables managed AWS MCP investigation and Athena analytics by default. The desk keeps
+The standard EC2 deployment enables managed AWS MCP investigation and Athena analytics by default. The desk service keeps
 the credentials and the read guard. Current findings still use deterministic collection; historical aggregate
 questions use fixed Athena reports through an isolated Data Processing MCP runtime. The analytics role can read the
 warehouse and write query results, but not change findings. Native Hermes discovery loads relevant vendor
@@ -56,7 +56,7 @@ this view, but cannot redefine its deterministic counts or statuses. See [recove
 publication sequence, legacy migration and failure behavior.
 
 The CE plugin also uses Hermes's native final-output transform for exact coverage and reviewed threat-fix
-procedures. This preserves the desk's report and prevents generated containment commands from replacing the
+procedures. This preserves the desk service's report and prevents generated containment commands from replacing the
 reviewed procedure on those tool paths. Investigations and posture/IaC proposals remain model-assisted.
 See the [response contract](RESPONSE-CONTRACT.md) for the control flow and its limits.
 
@@ -70,8 +70,8 @@ See the [response contract](RESPONSE-CONTRACT.md) for the control flow and its l
 | Guards | blocks file writes outside the proposals folder; blocks reads of credential stores, keys, `.env` and Terraform state; routes every `decide` through Hermes's approval prompt |
 | `/triage` | the board without a model call (interactive chat and gateways) |
 | Skills | chosen by what the user wants: `rg-triage` (briefing, priorities, decisions, explaining and verifying findings or any configuration question), `rg-investigate` (suspicious activity: actors, timelines, compromise), `rg-iac-fix` (fixes, when asked), `rg-onboard` (accounts, access, sources), `rg-knowledge` (read, cite and draft knowledge). SOUL holds one evidence method for all of them; six evidence guides in the knowledge bundle say which reads decide each kind of question |
-| Improvement | traces from Hermes hooks; offline evaluation, SkillOpt-style optimization and Propose–Probe–Compose in the Hermes container; grading and the security gate in the desk; candidates activated only after approval ([IMPROVEMENT.md](IMPROVEMENT.md)) |
-| Knowledge tab | Hermes dashboard plugin `rg-knowledge`: overview and gaps, browse, review queue, Add form, document import with optional AI drafting, graph. Its backend holds no AWS credentials and changes the bundle only through the desk's `knowledge-edit` command |
+| Improvement | traces from Hermes hooks; offline evaluation, SkillOpt-style optimization and Propose–Probe–Compose in the Hermes container; grading and the security gate in the desk service; candidates activated only after approval ([IMPROVEMENT.md](IMPROVEMENT.md)) |
+| Knowledge tab | Hermes dashboard plugin `rg-knowledge`: overview and gaps, browse, review queue, Add form, document import with optional AI drafting, graph. Its backend holds no AWS credentials and changes the bundle only through the desk service's `knowledge-edit` command |
 
 The Hermes toolsets enabled are `skills`, `clarify`, `file` (repository reading plus writes to proposals) and
 `rg_triage`, with native deferred discovery for approved MCP capabilities and `rg_analytics`.
@@ -84,7 +84,7 @@ rules), CloudWatch alarms in ALARM, and AWS Health (us-east-1; needs Business su
 through Security Hub). Every source records coverage: `ok`, `not_enabled`, `denied`, `not_available` or `error`.
 "No findings" is never confused with "not enabled".
 
-The desk counts everything, reads in detail what can rank high, and shows fixes rather than findings:
+The desk service counts everything, reads in detail what can rank high, and shows fixes rather than findings:
 
 | Source | Complete (cheap) | Read in detail |
 |---|---|---|
@@ -139,7 +139,7 @@ remediation playbook. The agent writes a diff, saves it to the proposals folder 
 
 ## Durable state
 
-The desk's facts are not in an archive any more. Every collected AWS response is in S3 `raw/`, and findings, scans,
+CE's facts are not in an archive any more. Every collected AWS response is in S3 `raw/`, and findings, scans,
 coverage, decisions, fix and GitHub events are Iceberg tables in `warehouse/` ([STORAGE.md](STORAGE.md)). Local
 SQLite is a cache and commit outbox that a new instance rebuilds; current-state tables make that rebuild fast.
 
@@ -149,10 +149,10 @@ SQLite is a cache and commit outbox that a new instance rebuilds; current-state 
 - consistent copies of live SQLite databases (online backup); per-file SHA-256 manifest; the pointer is written last
 - unchanged homes are skipped; 10 snapshots kept per home
 - restore happens only into an empty home and verifies every hash. Live state always wins.
-- **lineage**: a home may only replace checkpoints it descends from. A fresh machine whose restore did not run is
+- lineage: a home may only replace checkpoints it descends from. A fresh machine whose restore did not run is
   refused (`DIVERGED`) instead of overwriting good state.
 - triggers: every 2 minutes, after scans and decisions, on service stop, and on an EC2 Spot interruption notice
-- the desk state home is no longer part of the archive; facts and the cache are rebuilt from S3/Iceberg
+- the CE state home is no longer part of the archive; facts and the cache are rebuilt from S3/Iceberg
 
 ## Concepts borrowed from the AWS Well-Architected Agent
 
