@@ -255,8 +255,9 @@ def build_issues(findings: list[dict]) -> list[dict]:
 
 
 def prioritize(findings: list[dict], profile: dict, decisions: dict | None = None,
-               knowledge: dict | None = None) -> tuple[list[dict], list[dict]]:
-    """`knowledge` is `rgtriage.knowledge.effective()`: reviewed organization concepts that change priorities."""
+               knowledge: dict | None = None, now: datetime | None = None) -> tuple[list[dict], list[dict]]:
+    """`knowledge` is `rgtriage.knowledge.effective()`: reviewed organization concepts that change priorities.
+    `now` fixes the clock for offline evaluation; live scans use the current time."""
     decisions = decisions or {}
     knowledge = knowledge or {}
     correlate(findings)
@@ -276,7 +277,7 @@ def prioritize(findings: list[dict], profile: dict, decisions: dict | None = Non
                 if expired:
                     f["expired_exception"] = {"path": expired["path"], "expires": expired["expires"]}
                     _cite(f, expired)
-        score_finding(f, profile, knowledge=knowledge)
+        score_finding(f, profile, now=now, knowledge=knowledge)
     findings.sort(key=lambda f: (-f["score"], f["title"]))
     return findings, build_issues(findings)
 

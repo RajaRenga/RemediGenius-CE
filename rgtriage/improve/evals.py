@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
@@ -23,6 +24,9 @@ from . import hints
 
 ROOT = Path(__file__).resolve().parents[1]
 EVALS = ROOT / "evals"
+# The fixture is a snapshot as of this instant; scoring it against the wall clock would decay its
+# threats after 30 days and make the deterministic suite fail on a date, not on a code change.
+EVAL_NOW = datetime(2026, 10, 21, 10, 0, tzinfo=timezone.utc)
 REF = re.compile(r"\{ref:([a-z0-9-]+)\}")
 EXEC_ALLOWED = {"digest", "list", "show", "fix", "knowledge", "playbook", "aws", "report"}
 EXEC_REFUSED = {
@@ -117,8 +121,8 @@ def build(name: str, dest: Path) -> dict:
             aliases[alias] = f["key"]
             findings.append(f)
         known = knowledge.effective()
-        findings, _ = prioritize.prioritize(findings, config.load(), {}, known)
-        scan = {"version": "eval", "scanned_at": "2026-10-21T10:00:00Z",
+        findings, _ = prioritize.prioritize(findings, config.load(), {}, known, now=EVAL_NOW)
+        scan = {"version": "eval", "scanned_at": EVAL_NOW.isoformat().replace("+00:00", "Z"),
                 "profile": {"name": profile["name"], "accounts": [{"name": a["name"], "account_id": a["account_id"],
                             "criticality": a["criticality"]} for a in profile["accounts"]], "goals": []},
                 "findings": findings, "coverage": spec["coverage"],
