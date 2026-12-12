@@ -20,7 +20,7 @@ catalog-only assessment below; public Knowledge, Terraform and DeepWiki remain s
 | Bring organization knowledge | Existing vendor document MCPs | Selected documents become cited References and unreviewed OKF concepts | Provider sign-in and chosen document scope |
 
 For example, a Terraform question selects Registry search/details, preserves the requested provider version,
-then uses AWS documentation for the verification API. A real finding fix continues through the desk's existing
+then uses AWS documentation for the verification API. A real finding fix continues through CE's existing
 proposal, validation and proof-of-done workflow. An IAM conceptual question can discover `aws-iam`, retrieve it
 and its relevant reference, and explain the policy condition without reading any AWS account.
 

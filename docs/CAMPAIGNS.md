@@ -29,13 +29,13 @@ new version and a new approval. Membership never comes from the bounded board pr
 
 `plan_for()` returns the thing a person approves:
 
-- **one immutable artifact** — the image `sha256:` digest, never a tag;
-- **the exact membership** — its version, digest and count;
-- **the steps** — rebuild, test, deploy, verify, each with the receipt kind that satisfies it (`build`, `build`,
+- one immutable artifact: the image `sha256:` digest, never a tag;
+- the exact membership: its version, digest and count;
+- the steps: rebuild, test, deploy, verify, each with the receipt kind that satisfies it (`build`, `build`,
   `deploy`, `verify` from CE-17);
-- **the required per-target proof** — predicate id, version and rule, bound to target, resource generation and artifact
+- the required per-target proof: predicate id, version and rule, bound to target, resource generation and artifact
   digest, with retained evidence required;
-- **stop conditions** — an unexpected artifact digest, any failed proof, a target outside the membership, or an error rate
+- stop conditions: an unexpected artifact digest, any failed proof, a target outside the membership, or an error rate
   above the pre-rollout baseline.
 
 `closes_all_members_on_patch` is `false` in the machine-readable plan, because it is not true: a campaign-level patch or a
@@ -54,7 +54,7 @@ tag update closes nothing.
 
 Events are evidence, not instructions:
 
-- a deployment of a different artifact digest is **rejected** — autoscaling onto an old image does not count as progress;
+- a deployment of a different artifact digest is **rejected**: autoscaling onto an old image does not count as progress;
 - a passing proof on a target that was not deployed does not reduce the open work;
 - a **rollback** or a new occurrence reopens the target and is recorded as a recurrence, while the earlier success stays
   in the target's history;

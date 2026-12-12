@@ -1,13 +1,13 @@
-# Customize your RemediGenius desk
+# Customize your RemediGenius installation
 
 Read the [operator architecture](USER-ARCHITECTURE.md) first. This guide describes the post-v0.9.0
 development checkout; use matching code and templates. Keep private configuration out of Git.
 
-## Find the configuration that actually runs
+## Find the running configuration
 
 Native mode reads `RGTRIAGE_CONFIG` when set, otherwise `triage.yaml` under `RGTRIAGE_HOME`
-(default `~/.rgtriage`). Standard EC2 stores it at `/data/rgconfig/triage.yaml`; the desk cache is
-`/data/rgtriage`. Use `sudo rgdesk ...` inside the EC2 SSM session for desk commands. Do not edit a
+(default `~/.rgtriage`). Standard EC2 stores it at `/data/rgconfig/triage.yaml`; the desk service cache is
+`/data/rgtriage`. Use `sudo rgdesk ...` inside the EC2 SSM session for desk service commands. Do not edit a
 laptop copy and assume the EC2 runtime reads it. For Docker, use the paths and mounts in
 [the workstation guide](WORKSTATION.md).
 
@@ -28,11 +28,11 @@ or Hermes configuration. A Terraform change needs a reviewed plan/apply, not jus
 | Explain business priorities | Reviewed Application, Account, Security Goal and Risk Exception concepts in Knowledge | Review/activate concepts, rescan and inspect cited ranking reasons and exception expiry |
 | Provide simple fallback context | `applications`, `goals`, account `criticality`, `environment_tag_keys` | Supported criticality values: `mission_critical`, `business_critical`, `non_critical`, `test_development`; verify reasons rather than guessing a score |
 | Locate IaC | `iac_paths`; optional configured GitHub mirror | Host/container paths must resolve; ask for a finding's fix location and inspect confidence before editing |
-| Connect GitHub | Operator setup in [GitHub guide](GITHUB.md) | Verify repository scope and App permissions; keys remain in the desk, publication requires approval |
+| Connect GitHub | Operator setup in [GitHub guide](GITHUB.md) | Verify repository scope and App permissions; keys remain in the desk service, publication requires approval |
 | Change model | Hermes provider configuration; EC2 `model_name`, `model_base_url`, `model_secret_arn` | Use the platform's secret mechanism, restart/reconfigure the gateway as required, test a short investigation and review data egress |
 | Change AWS scan cadence | Terraform `scan_interval_hours` (1–168, default 6) | Review/apply plan; verify timer and next scan timestamp. YAML does not own this systemd timer |
 | Change alerts | Terraform `watch_deliver`, or native Hermes security-watch cron recipe | Configure the delivery channel in Hermes; verify gateway is running and a test notification reaches the intended destination |
-| Change investigation transport | `aws_investigation.transport`: `direct` or `managed_mcp` | Native normalization defaults to direct; standard EC2 initializes managed MCP. Test a scoped read; retain the desk guard |
+| Change investigation transport | `aws_investigation.transport`: `direct` or `managed_mcp` | Native normalization defaults to direct; standard EC2 initializes managed MCP. Test a scoped read; retain the desk service guard |
 | Historical reports | `athena_analytics.enabled`; deployment-managed role/workgroup/database/runtime | Use fixed reports and review scan statistics; changing a YAML role does not create its permissions |
 | Optional usage evidence | `sources` adds `flowlogs` / `trailevents`; `evidence` window, row/byte caps and Athena table configuration | Follow [AWS capabilities](AWS-CAPABILITIES.md); validate log coverage and query costs before expanding scope |
 | Bound outage buffering | `storage.buffer_limit_mb` (256) | Size for disk and acceptable uncommitted exposure; inspect storage/outbox health |
@@ -67,7 +67,7 @@ Adding an AWS source, allowing new tool commands, changing IAM boundaries, expos
 listeners, changing table schemas, enabling multiple writers, altering scoring algorithms or upgrading
 pinned dependencies is not routine end-user configuration. Those changes need implementation review
 and appropriate runtime validation. User-editable skills and prompts cannot grant missing AWS access
-and must not bypass the desk's read guard or human approval gates.
+and must not bypass the desk service's read guard or human approval gates.
 
 Do not hand-edit Iceberg objects, copy only SQLite as a backup, embed keys in YAML/tfvars, or reuse one
 installation for unrelated customers. Use a separate installation per organization and retain the

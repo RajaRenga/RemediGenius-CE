@@ -1,10 +1,10 @@
 # GitHub: fixes as pull requests into your development branch
 
 RemediGenius-CE can turn a validated IaC fix into a pull request. It never merges, approves or touches your
-production branch — a person reviews and merges. This page covers setup, daily use, how it stays safe, and recovery.
+production branch: a person reviews and merges.
 
 It's available on the Spot deployment, where the App key lives somewhere the agent container can't see it. On
-the Docker workstation and with an existing Hermes, the desk's state folder is readable by the agent, so GitHub
+the Docker workstation and with an existing Hermes, the desk service's state folder is readable by the agent, so GitHub
 shows `Blocked` and explains why; proposals and Kanban cards still work there.
 
 ## Set it up in the web console
@@ -21,7 +21,7 @@ Open the console and click the **GitHub** tab, next to Knowledge. Everything hap
    as present or missing, with the next step. **Check protection now**, **Refresh repository**, **Change repository, branch or
    reviewers**, **Reconnect** and **Disconnect** are all buttons on the same page.
 
-Steps 2 and 3 are your consent on github.com; nothing secret is shown or copied. GitHub sends the App's key straight to the desk on
+Steps 2 and 3 are your consent on github.com; nothing secret is shown or copied. GitHub sends the App's key straight to the desk service on
 the host, never to the browser, the dashboard process or the agent. The page is for people only: the agent can't connect, change or
 disconnect GitHub (ask it to, and it points you to this tab). If the repository has no development branch yet, the page shows the one
 command an administrator runs, with their own login, to create it. If it has no protections, apply
@@ -42,7 +42,7 @@ It opens a secure session to the instance and runs the guided `sudo rgdesk githu
 2. Connects GitHub. It prints an address (`http://localhost:8743/`, forwarded to your computer). In your own browser click
    **Create GitHub App** on github.com, then **Install**, and choose **Only select repositories**: pick just the repository
    RemediGenius may use. These two clicks are your consent; nothing secret passes through the helper, and GitHub returns the App key
-   straight to the desk. Add `--org YOUR-ORG` to create the App under an organization you own.
+   straight to the desk service. Add `--org YOUR-ORG` to create the App under an organization you own.
 3. Asks for the repository (only the ones you selected), the development branch (never `main`, `master`, release or your default
    branch) and the human reviewers (people by login, or `org/team`; bots are refused).
 4. Shows which protections are present or missing on the development and production branches, and the exact next step.
@@ -60,7 +60,7 @@ If it has no protections, apply [`deploy/github`](../deploy/github/README.md) as
 | State | Meaning |
 |---|---|
 | **Disconnected** | No GitHub App yet. Run the setup command above. |
-| **Connected: read/proposal access** | Installed, but writes are off: protection is not verified (or not readable), or no reviewer is set. The desk can still read the repository and keeps a read-only copy for `fix`. |
+| **Connected: read/proposal access** | Installed, but writes are off: protection is not verified (or not readable), or no reviewer is set. The desk service can still read the repository and keeps a read-only copy for `fix`. |
 | **Ready to create development PRs** | Repository, development branch and human reviewer are set, and GitHub shows a required reviewed PR with no force push or deletion on both branches. |
 | **Blocked** | Something specific is wrong; `sudo rgdesk github status` prints the remedy. |
 
@@ -69,12 +69,12 @@ writes are enabled. `verify` re-reads the protections and updates that decision;
 
 ## Using it
 
-Ask for a fix as before. When GitHub is ready the agent offers a PR and you approve the single `github publish` prompt. The desk then:
+Ask for a fix as before. When GitHub is ready the agent offers a PR and you approve the single `github publish` prompt. The desk service then:
 
 1. Re-checks the repository and protections (a failed or unreadable check denies the write), and resolves any existing PR and branch for
    this finding first. If that PR was retargeted away from the development branch, comes from another repository, or its branch holds
    someone else's commits, it stops before changing anything.
-2. Validates exactly the tree it will commit — the branch head, or the development branch for a new task, with the proposal applied — in
+2. Validates exactly the tree it will commit (the branch head, or the development branch for a new task, with the proposal applied) in
    an isolated validation service: `terraform init/validate/fmt`, `tflint`, `cfn-lint`, YAML and JSON checks. A failed check pushes
    nothing. A tool that is missing is shown as **skipped (not validated)**.
 3. Commits through the GitHub API (no `git push`, no repository hooks), to `feature/remedigenius/fix-<finding ref>`, and opens or updates
@@ -85,7 +85,7 @@ commit, and the result says what happened. The branch and PR belong to the findi
 If an earlier PR for the finding was closed without merging, a new PR is opened from the same branch; if it was merged, the next fix
 starts a numbered follow-up branch (`...-r2`) from the development branch.
 
-The desk also mirrors the development branch read-only (secrets, state files and `.tfvars` are left out) and keeps a **Repository** page in
+The desk service also mirrors the development branch read-only (secrets, state files and `.tfvars` are left out) and keeps a **Repository** page in
 the Knowledge tab. Run `sudo rgdesk github refresh` (or tell the agent "I updated the repo") after you change the repository. Refresh only
 rewrites the generated block of that page: the owner, notes and review history a person added are kept, and if the repository, branch or
 kind of IaC changed, the page is marked stale so someone re-confirms it.
@@ -96,15 +96,15 @@ GitHub App permissions can't separate "open a PR" from "approve or merge a PR", 
 
 | Rule | Enforced by |
 |---|---|
-| Only the configured repository | The desk (every request is checked before it is sent) |
-| Writes only to `feature/remedigenius/*`; PR base is the configured development branch; never `main`, `master`, release or production | The desk (before sending) **and** GitHub rulesets on `dev` and `main` |
-| No force push, no delete; canonical paths only | The desk **and** GitHub rulesets |
-| Never approve, merge, enable auto-merge or change protections | The desk (those requests do not exist in its code); GitHub's App permissions would otherwise allow some of them |
+| Only the configured repository | The desk service (every request is checked before it is sent) |
+| Writes only to `feature/remedigenius/*`; PR base is the configured development branch; never `main`, `master`, release or production | The desk service (before sending) **and** GitHub rulesets on `dev` and `main` |
+| No force push, no delete; canonical paths only | The desk service **and** GitHub rulesets |
+| Never approve, merge, enable auto-merge or change protections | The desk service (those requests do not exist in its code); GitHub's App permissions would otherwise allow some of them |
 | A human review is required to merge | GitHub (`pull_request` rule, CODEOWNERS). The PR is authored by the App's bot identity, so **any** human, including you, can approve it |
-| Workflows, CODEOWNERS, `.git`, state files and keys cannot be changed | The desk refuses those paths in a proposal |
+| Workflows, CODEOWNERS, `.git`, state files and keys cannot be changed | The desk service refuses those paths in a proposal |
 | Reviewers | Users by login and teams by slug within the repository's organization, as separate allowlists |
 | The agent never holds a token | The App key is in `/data/rggithub` (mode 0700, desk user only, not mounted into any container); installation tokens last one hour, are narrowed to the one repository and the needed permission, and are never stored |
-| Only a person can connect, change or disconnect GitHub | The setup steps run through the dashboard, behind its login, and the desk accepts them over its socket only with a secret regenerated at every boot that only the dashboard's backend reads (the file tool is blocked from it). The agent's tool names a fixed set of operations that excludes them, and has no HTTP or shell tool to reach the page |
+| Only a person can connect, change or disconnect GitHub | The setup steps run through the dashboard, behind its login, and the desk service accepts them over its socket only with a secret regenerated at every boot that only the dashboard's backend reads (the file tool is blocked from it). The agent's tool names a fixed set of operations that excludes them, and has no HTTP or shell tool to reach the page |
 | Untrusted checking tools never run next to the key | A separate validation service with its own OS user cannot read or modify the key or policy, and cannot reach the instance credentials. The agent-facing `validate` command also only accepts proposals from the proposals folder, modules from approved IaC folders, and destinations inside its scratch copy |
 | Instructions inside repository files, issues or PR comments | Treated as data. Repository, branch and reviewers come only from the operator's policy file |
 
@@ -129,21 +129,21 @@ command again). It first asks GitHub what became of the App, then does the right
 | The App was deleted on GitHub (or its key was rejected) | Creates a **replacement App** (its old installation went away with it). Writes stay off until `verify` passes for the new App. |
 | GitHub cannot be reached | Says so and changes nothing. |
 
-Other messages: **organization approval** pending, or the App suspended — an organization owner approves or unsuspends it, then run `status`.
+Other messages: **organization approval** pending, or the App suspended. An organization owner approves or unsuspends it, then run `status`.
 **"Permissions, not protection"**: the installation has not accepted the App's Administration-read permission; approve the updated permissions
 (Settings, Installed GitHub Apps, Configure) and run `verify`. **requires a reviewed PR: fail**: the protection is missing, or your plan cannot
-have it (rulesets need a public repository or GitHub Pro/Team/Enterprise); the desk stays in read/proposal mode.
+have it (rulesets need a public repository or GitHub Pro/Team/Enterprise); the desk service stays in read/proposal mode.
 If creating the App fails midway (network, disk) the command ends within seconds with the reason, saves nothing, and tells you which App
 to delete if one was created; just run it again.
 
-The App key and policy are in the desk's private durable checkpoint (the stack's bucket), so a rebuilt Spot keeps the connection. Destroying
+The App key and policy are in the desk service's private durable checkpoint (the stack's bucket), so a rebuilt Spot keeps the connection. Destroying
 the stack with its data deletes them; disconnect first if you want the installation removed on GitHub.
 
 ## Limits of this release
 
 - One repository and one development branch per installation (one operator, one organization).
 - Spot only (see above). The Docker workstation and existing Hermes can still use proposals and Kanban cards.
-- The desk can't prove who your designated reviewers are beyond GitHub's own rules; keep CODEOWNERS and the rulesets under human control.
-- Checks on the PR are read from GitHub; the desk does not run your CI.
+- The desk service can't prove who your designated reviewers are beyond GitHub's own rules; keep CODEOWNERS and the rulesets under human control.
+- Checks on the PR are read from GitHub; the desk service does not run your CI.
 - Validation sees the repository's files except secrets, state, `.tfvars`, symbolic links and files over 5 MB; it never plans or applies.
 - The validation user can use the internet (to download Terraform providers) but not the instance metadata service or private networks.

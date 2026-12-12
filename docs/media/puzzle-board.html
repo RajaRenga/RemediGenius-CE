@@ -1,0 +1,128 @@
+<meta charset="utf-8">
+<style>
+  :root{
+    --bg:#0b0e11; --panel:#12161b; --line:#242b33; --text:#e8e6e3; --dim:#9aa4ad;
+    --cyan:#22d3ee; --amber:#f59e0b; --good:#34d399;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--text); background:var(--bg);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(34,211,238,.045) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(90deg, rgba(34,211,238,.045) 0 1px, transparent 1px 44px);
+    font:15px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:28px 20px 48px}
+  .kicker{font-size:11px;letter-spacing:.22em;color:var(--cyan);text-transform:uppercase;font-weight:700}
+  h1{font-size:26px;margin:6px 0 10px;font-weight:700}
+  .lede{max-width:860px;color:#cfd6db;font-size:15.5px;margin:0 0 8px}
+  .lede b{color:var(--text)}
+  svg{width:100%;height:auto;display:block;margin:10px 0 6px}
+  .strip{display:flex;gap:0;align-items:stretch;flex-wrap:wrap;margin:18px 0 6px}
+  .step{flex:1 1 180px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;position:relative}
+  .step h3{margin:0 0 4px;font-size:14.5px}
+  .step p{margin:0;color:var(--dim);font-size:12.5px}
+  .step .gate{display:inline-block;margin-top:8px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);border:1px solid rgba(245,158,11,.45);border-radius:999px;padding:2px 9px}
+  .arrow{flex:0 0 34px;display:flex;align-items:center;justify-content:center;color:var(--cyan);font-size:20px}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+  .chip{font-size:11.5px;border-radius:999px;padding:4px 12px;border:1px solid var(--line);color:var(--dim)}
+  .chip.own{border-color:rgba(52,211,153,.5);color:var(--good)}
+  .chip.we{border-color:rgba(34,211,238,.55);color:var(--cyan)}
+  .chip.add{border-color:rgba(154,164,173,.4)}
+  .foot{margin-top:22px;color:var(--dim);font-size:12.5px;max-width:960px;border-top:1px solid var(--line);padding-top:12px}
+  .foot a{color:var(--cyan)}
+  @media (max-width:820px){ .arrow{flex-basis:100%;height:22px;transform:rotate(90deg)} }
+</style>
+
+<div class="wrap">
+  <div class="kicker">RemediGenius Community Edition</div>
+  <h1>One board, your pieces, one security workflow</h1>
+  <p class="lede">You install Hermes, connect your own AWS account and repo host, and pick your model. <b>RemediGenius plugs in as one piece:</b> read-only triage, verified evidence, drafted fixes. The other slots are yours to fill. Assembled, they run a security workflow where every irreversible step stays with you.</p>
+
+  <svg viewBox="0 70 1200 480" role="img" aria-label="Hermes as a board with puzzle slots: RemediGenius filled; your AWS account, GitHub/GitLab and channels empty; your LLM powers the board">
+    <defs>
+      <path id="piece" d="M 0 0 H 105 C 105 -22, 145 -22, 145 0 H 250 V 40 C 272 40, 272 80, 250 80 V 120 H 0 V 80 C 22 80, 22 40, 0 40 Z"/>
+      <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="7" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- stems from pieces into the board -->
+    <g stroke="#22d3ee" stroke-opacity=".5" stroke-width="2">
+      <line x1="195" y1="230" x2="195" y2="252"/>
+    </g>
+    <g stroke="#9aa4ad" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 4">
+      <line x1="475" y1="230" x2="475" y2="252"/>
+      <line x1="755" y1="230" x2="755" y2="252"/>
+      <line x1="1035" y1="230" x2="1035" y2="252"/>
+    </g>
+
+    <!-- filled piece: ours -->
+    <g transform="translate(70,110)" filter="url(#glow)">
+      <use href="#piece" fill="rgba(34,211,238,.16)" stroke="#22d3ee" stroke-width="2"/>
+      <text x="125" y="52" text-anchor="middle" fill="#e8e6e3" font-size="17" font-weight="700">RemediGenius</text>
+      <text x="125" y="76" text-anchor="middle" fill="#9aa4ad" font-size="12">triage, verify, draft fixes</text>
+      <text x="125" y="100" text-anchor="middle" fill="#22d3ee" font-size="10.5" letter-spacing="1.5">THE PIECE WE ADD</text>
+    </g>
+
+    <!-- empty slots: yours -->
+    <g transform="translate(350,110)">
+      <use href="#piece" fill="none" stroke="#9aa4ad" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="7 5"/>
+      <text x="125" y="52" text-anchor="middle" fill="#cfd6db" font-size="15" font-weight="600">your AWS account</text>
+      <text x="125" y="76" text-anchor="middle" fill="#9aa4ad" font-size="12">read-only role, your credentials</text>
+      <text x="125" y="100" text-anchor="middle" fill="#9aa4ad" font-size="10.5" letter-spacing="1.5">YOU CONNECT</text>
+    </g>
+    <g transform="translate(630,110)">
+      <use href="#piece" fill="none" stroke="#9aa4ad" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="7 5"/>
+      <text x="125" y="52" text-anchor="middle" fill="#cfd6db" font-size="15" font-weight="600">your GitHub / GitLab</text>
+      <text x="125" y="76" text-anchor="middle" fill="#9aa4ad" font-size="12">PRs from approved proposals</text>
+      <text x="125" y="100" text-anchor="middle" fill="#9aa4ad" font-size="10.5" letter-spacing="1.5">YOU CONNECT</text>
+    </g>
+    <g transform="translate(910,110)">
+      <use href="#piece" fill="none" stroke="#9aa4ad" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="7 5"/>
+      <text x="125" y="52" text-anchor="middle" fill="#cfd6db" font-size="15" font-weight="600">your channels, skills, MCP</text>
+      <text x="125" y="76" text-anchor="middle" fill="#9aa4ad" font-size="12">Slack, Telegram, whatever you plug in</text>
+      <text x="125" y="100" text-anchor="middle" fill="#9aa4ad" font-size="10.5" letter-spacing="1.5">YOU ADD</text>
+    </g>
+
+    <!-- the board -->
+    <rect x="60" y="252" width="1080" height="168" rx="14" fill="#12161b" stroke="rgba(34,211,238,.45)" stroke-width="1.6"/>
+    <text x="92" y="300" fill="#e8e6e3" font-size="21" font-weight="700" letter-spacing="2">HERMES AGENT</text>
+    <text x="92" y="326" fill="#9aa4ad" font-size="13">your install: chat, approvals, hooks, profiles</text>
+    <text x="92" y="352" fill="#34d399" font-size="10.5" letter-spacing="1.5">YOU OWN IT</text>
+    <text x="92" y="392" fill="#9aa4ad" font-size="12.5">Every plugin and connection plugs into this board, not into each other.</text>
+
+    <!-- power source: your LLM -->
+    <line x1="1000" y1="420" x2="1000" y2="452" stroke="#f59e0b" stroke-width="2.5"/>
+    <rect x="860" y="452" width="280" height="86" rx="10" fill="#171c22" stroke="rgba(245,158,11,.5)" stroke-width="1.6"/>
+    <text x="1000" y="486" text-anchor="middle" fill="#e8e6e3" font-size="16" font-weight="700">your LLM</text>
+    <text x="1000" y="508" text-anchor="middle" fill="#9aa4ad" font-size="12">model and key you configure</text>
+    <text x="1000" y="527" text-anchor="middle" fill="#f59e0b" font-size="10.5" letter-spacing="1.5">YOUR KEY</text>
+  </svg>
+
+  <div class="kicker" style="margin-top:8px">Assembled, the workflow runs like this</div>
+  <div class="strip">
+    <div class="step"><h3>AWS findings</h3><p>Security Hub, GuardDuty, Inspector, as already reported</p></div>
+    <div class="arrow">&#8594;</div>
+    <div class="step"><h3>triage + verify</h3><p>read-only calls, ranked board, evidence per finding</p></div>
+    <div class="arrow">&#8594;</div>
+    <div class="step"><h3>Terraform proposal</h3><p>terraform validate, tflint, cfn-lint on a scratch copy</p></div>
+    <div class="arrow">&#8594;</div>
+    <div class="step"><h3>PR to your repo</h3><p>via the connection you configured</p><span class="gate">your approval</span></div>
+    <div class="arrow">&#8594;</div>
+    <div class="step"><h3>you merge + apply</h3><p>review in your repo, apply in your account</p><span class="gate">human, always</span></div>
+  </div>
+
+  <div class="legend">
+    <span class="chip own">you own: Hermes, LLM key, AWS role, repo connection</span>
+    <span class="chip we">we add: one read-only triage piece</span>
+    <span class="chip add">you add: the rest of the puzzle</span>
+  </div>
+
+  <p class="lede" style="margin-top:18px;font-size:14px">Start with <code style="background:#0e1216;border:1px solid var(--line);border-radius:4px;padding:1px 6px">hermes plugins install remedigenius</code>, then connect your read-only AWS role and your repo host. The full setup, including the dashboard and the one-apply AWS deployment, is in the <a href="https://github.com/RajaRenga/RemediGenius-CE#readme" style="color:var(--cyan)">repository README</a>.</p>
+
+  <div class="foot">
+    Plugin behavior comes from the reviewed README at commit b35dac3 (<a href="https://github.com/RajaRenga/RemediGenius-CE">RajaRenga/RemediGenius-CE</a>) and docs/LIMITS.md in the same repo. The empty slots are examples of what Hermes accepts, not things this plugin ships. Stated limits: no detectors of its own, AWS only, early software, and every fix is a proposal a person approves.
+  </div>
+</div>

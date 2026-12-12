@@ -1,9 +1,9 @@
-# Knowledge — RemediGenius Community Edition
+# Knowledge: RemediGenius Community Edition
 
-The security desk's knowledge is one [Open Knowledge Format](https://github.com/GoogleCloudPlatform/open-knowledge-format)
+RemediGenius's knowledge is one [Open Knowledge Format](https://github.com/GoogleCloudPlatform/open-knowledge-format)
 (OKF v0.2) bundle per installation: a folder of markdown concepts with YAML frontmatter, generated `index.md` files, a
 `log.md` history, and markdown links that form a graph. People review it, the agent reads and cites it, and reviewed
-concepts change the desk's priorities, with a citation in every finding they touch.
+concepts change CE's priorities, with a citation in every finding they touch.
 
 ```mermaid
 flowchart LR
@@ -30,7 +30,7 @@ flowchart LR
 | `policies/`, `runbooks/`, `architecture/`, `notes/` | you | Rules, procedures and context the agent respects in answers and fix proposals |
 | `references/` | document import | Converted documents that other concepts cite |
 
-`remedigenius/` is refreshed on every start of the desk, so it follows the installed release. Never edit it; add your
+`remedigenius/` is refreshed on every start of RemediGenius, so it follows the installed release. Never edit it; add your
 own Policy, Runbook or Note that links to it instead.
 
 ## How knowledge changes priorities
@@ -55,7 +55,7 @@ and applies after the knowledge concepts.
 Open the dashboard (workstation `http://127.0.0.1:9125`, Spot through the SSM tunnel) and choose **Knowledge**.
 
 - **Overview:** concepts, how many are reviewed, how many currently change priorities, drafts waiting, stale concepts,
-  and *what the desk is missing* — for example "7 open P1/P2 findings sit on resources the desk cannot map to an
+  and *what the desk is missing*, for example "7 open P1/P2 findings sit on resources the desk cannot map to an
   application", each with a button to add the right concept. It also runs the bundle check (OKF conformance and broken links).
 - **Browse:** search and filter concepts; each concept shows its effect, settings, sources, rendered text, links and
   backlinks. Mark reviewed, edit the OKF source, deprecate, or move to the trash (kept, never deleted).

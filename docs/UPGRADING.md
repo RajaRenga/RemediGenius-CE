@@ -13,7 +13,7 @@ another Hermes digest is deliberately rejected. Use the supported clean Amazon L
 baked-image identity check.
 
 This candidate upgrades PyArrow from 19.0.1 to 23.0.1 while retaining PyIceberg 0.12.0 and the existing table
-schemas. Reinstall the updated CE package dependencies for local Hermes — replacing the profile alone does not
+schemas. Reinstall the updated CE package dependencies for local Hermes: replacing the profile alone does not
 upgrade Python packages. Windows installs now include `tzdata` for timestamp conversion. EC2 bootstrap detects
 changed runtime pins even on an older baked image. Rebuild workstation images to pick up the pin.
 

@@ -1,8 +1,8 @@
-# Models — RemediGenius Community Edition
+# Models: RemediGenius Community Edition
 
-RemediGenius-CE uses whatever model Hermes is configured with. The validated model is `deepseek-v4.1-flash`, served
-through an OpenAI-compatible endpoint (`provider: custom`, `base_url`, key in `MODEL_API_KEY`). Use a model with
-reliable tool calling and at least 64k context.
+RemediGenius-CE uses whatever model Hermes is configured with, served through an OpenAI-compatible endpoint
+(`provider: custom`, `base_url`, key in `MODEL_API_KEY`). Use a model with reliable tool calling and at least 64k
+context. Each release's VALIDATION.md records which model that release was tested with.
 
 | Deployment | How the model is set |
 | --- | --- |

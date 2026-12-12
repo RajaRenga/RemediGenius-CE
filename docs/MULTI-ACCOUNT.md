@@ -3,8 +3,8 @@
 Start with [Connect your AWS landscape](ACCESS-QUICKSTART.md) for the step-by-step procedure and the offline
 `tools/prepare_access.py` packet generator. This document is the detailed permission and behavior contract.
 
-Run one desk for one organization. Keep Hermes, the compute/storage separation and S3/Iceberg unchanged.
-Delegation is optional: direct member roles work without it. The desk never enables services or appoints administrators.
+Run one RemediGenius installation for one organization. Keep Hermes, the compute/storage separation and S3/Iceberg unchanged.
+Delegation is optional: direct member roles work without it. CE never enables services or appoints administrators.
 
 ## Access models
 
@@ -49,7 +49,7 @@ The runtime must allow `sts:AssumeRole` on approved member-role ARNs. Each targe
 with `aws:PrincipalOrgID` for an organization. The bundled Spot caller policy restricts the common role name to its
 own organization with `aws:ResourceOrgID` and `aws:PrincipalOrgID`.
 
-Trust the identity the desk's AWS calls actually use, not its local audit role: the audit role denies onward
+Trust the identity CE's AWS calls actually use, not its local audit role: the audit role denies onward
 assumption. Which identity that is depends on the deployment:
 
 | Deployment | Runtime identity to trust (`TrustedPrincipalArn`) | `sts:AssumeRole` caller grant |
@@ -83,7 +83,7 @@ organization id), and deploy the member roles with `TrustedPrincipalArn` set to 
 
 `tools/prepare_access.py` generates this as `caller-policy.json` for the exact runtime and selected accounts;
 prefer the generated packet over hand-writing it. Without the caller grant, member reads fail with `AccessDenied`
-even when the member roles exist and trust the desk.
+even when the member roles exist and trust CE.
 
 `AccessDenied` does not prove a role is missing. Check caller permission, trust, SCPs and boundaries. An unresolved
 `AROA...` principal ID can refer to a deleted role; recreating its name does not repair the old trust binding.

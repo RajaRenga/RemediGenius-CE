@@ -1,4 +1,4 @@
-# Scope and limits — RemediGenius Community Edition
+# Scope and limits: RemediGenius Community Edition
 
 ## Your responsibility
 

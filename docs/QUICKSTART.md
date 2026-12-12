@@ -1,20 +1,20 @@
 # Quickstart
 
 Get RemediGenius-CE running and look at your first attention board. Pick the path that matches you. If you're
-new, start with the Docker workstation — it's the lowest-friction first run and nothing is deployed into AWS.
+new, start with the Docker workstation: it's the lowest-friction first run and nothing is deployed into AWS.
 
 | You are… | Path | Rough time |
 | --- | --- | --- |
 | New, just want to see it work | [Docker workstation](#path-1-docker-workstation-start-here) | ~15 min |
 | Already running Hermes 0.23.1 | [Existing Hermes](#path-2-existing-hermes) | ~10 min |
-| Want an always-on desk in your AWS account | [AWS Spot](#path-3-aws-spot) | ~30 min |
+| Want an always-on installation in your AWS account | [AWS Spot](#path-3-aws-spot) | ~30 min |
 
 Every path needs the same three things:
 
-1. **An AWS account with findings.** CE reads Security Hub, GuardDuty, Inspector, IAM Access Analyzer, Config,
-   CloudWatch alarms and Health. It ranks what those services already report — it adds no detectors of its own.
-2. **Read-only AWS access.** You'll create a read-only role below. CE never writes to your AWS.
-3. **A model API key** for an OpenAI-compatible endpoint. The desk can scan without a model, but it can't chat.
+1. An AWS account with findings. CE reads Security Hub, GuardDuty, Inspector, IAM Access Analyzer, Config,
+   CloudWatch alarms and Health. It ranks what those services already report; it adds no detectors of its own.
+2. Read-only AWS access. You'll create a read-only role below. CE never writes to your AWS.
+3. A model API key for an OpenAI-compatible endpoint. CE can scan without a model, but it can't chat.
 
 One operator, one organization per installation. Findings, identifiers, IaC excerpts and chat go to the model
 provider you configure — see [DATA-FLOW.md](DATA-FLOW.md) before connecting a production estate.
@@ -33,7 +33,7 @@ which gets no AWS credentials). Durable state lives in a folder on your machine,
 - AWS CLI with a configured profile. Check it: `aws sts get-caller-identity --profile <profile>`
 - A model API key (OpenAI-compatible endpoint).
 
-### 2. Create a read-only role — the security step, don't skip it
+### 2. Create a read-only role (the security step, don't skip it)
 
 The workstation should assume a **read-only role**, not use your everyday credentials. This keeps long-lived or
 admin keys out of the container entirely. You need permission to create an IAM role (or ask your administrator).
@@ -54,7 +54,7 @@ aws iam attach-role-policy --role-name RemediGeniusReadOnly --policy-arn arn:aws
 Prefer the console? IAM → Roles → Create role → AWS account → attach `SecurityAudit` and `ViewOnlyAccess`, and
 trust your own identity. The role's ARN looks like `arn:aws:iam::<account>:role/RemediGeniusReadOnly`.
 
-> **Why this matters:** if you skip the role, the workstation copies your profile's own credentials into the desk.
+> If you skip the role, the workstation copies your profile's own credentials into the desk.
 > If that profile is an administrator or a long-term IAM key, you've put powerful credentials in a container. The
 > read-only role avoids that. See [how credentials stay safe](#how-your-aws-credentials-stay-safe) below.
 
@@ -146,7 +146,7 @@ that boundary, use the Docker workstation. Full guide: [LOCAL-HERMES.md](LOCAL-H
 
 ## Path 3: AWS Spot
 
-An always-on private desk in your account: one Spot instance plus a private S3 bucket. Terraform provisions the
+An always-on private installation in your account: one Spot instance plus a private S3 bucket. Terraform provisions the
 instance, the bucket, and the read-only audit role for you, so there's less manual IAM than the workstation — but
 you need Terraform and a provisioning identity.
 
@@ -174,15 +174,15 @@ do it. See [MULTI-ACCOUNT.md](MULTI-ACCOUNT.md) and [ACCESS-QUICKSTART.md](ACCES
 
 ## If the first run fails
 
-- **Desk won't start / `ModuleNotFoundError`** — make sure you're on v0.9.1 or later; older workstation images were
+- **Desk won't start / `ModuleNotFoundError`**: make sure you're on v0.9.1 or later; older workstation images were
   missing a storage dependency. `docker logs remedigenius-ce-desk` shows the error.
-- **Board shows `denied`** — the read role lacks a permission; check the role has `SecurityAudit` + `ViewOnlyAccess`
+- **Board shows `denied`**: the read role lacks a permission; check the role has `SecurityAudit` + `ViewOnlyAccess`
   and that no SCP blocks it.
-- **No model / 401** — the key or `--model-base-url` is wrong. The desk still scans; set the model in the dashboard.
+- **No model / 401**: the key or `--model-base-url` is wrong. The desk still scans; set the model in the dashboard.
 - More: [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ## Before you rely on it
 
-Read [LIMITS.md](LIMITS.md) for what is and isn't covered and what reaches your model provider. Then tell the desk
-what matters in the **Knowledge** tab — owners, critical applications, accepted risks — so priorities reflect your
+Read [LIMITS.md](LIMITS.md) for what is and isn't covered and what reaches your model provider. Then tell CE
+what matters in the **Knowledge** tab (owners, critical applications, accepted risks) so priorities reflect your
 organization, not generic defaults.

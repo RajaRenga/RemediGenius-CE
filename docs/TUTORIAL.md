@@ -1,23 +1,23 @@
-# The desk on a real account
+# RemediGenius on a real account
 
-These captures come from the released v0.9.1 desk running on a live AWS account (Hermes 0.23.1, pinned by
+These captures come from the released v0.9.1 installation running on a live AWS account (Hermes 0.23.1, pinned by
 image digest), after a real scan of the account's security services. Account ids, ARNs, role names and bucket
-names are redacted to the documentation's example values. They show what the desk produces — not a guarantee
+names are redacted to the documentation's example values. They show what RemediGenius produces, not a guarantee
 of complete coverage or of model reliability.
 
 ## The attention board
 
 ![The v0.9.1 attention board: P1–P4 queue, scoring reasons, and summary counts](media/spot-v091/board-overview.png)
 
-One scan becomes a prioritized queue. Each issue carries a written scoring reason — threat versus posture,
-business criticality, toxic combinations — and the observation time. The summary counts and the "no change
+One scan becomes a prioritized queue. Each issue carries a written scoring reason (threat versus posture,
+business criticality, toxic combinations) and the observation time. The summary counts and the "no change
 since the previous scan" line come from the committed snapshot, not a model guess.
 
 ## The whole board, including coverage
 
 ![Animated tour of the board scrolling from the priority queue to the coverage matrix](media/spot-v091/board-tour.gif)
 
-The coverage matrix is the part a quiet board can hide: for each account it shows which sources were read,
+The coverage matrix shows what a quiet board can hide: for each account, which sources were read,
 partial, denied or not enabled. Absence of findings is not a clean bill of health. The full board is also
 available as a [single still](media/spot-v091/board-full.png).
 
@@ -28,8 +28,8 @@ For the exact report, with no model paraphrase, type `/triage coverage` in chat 
 
 ![The Knowledge tab: reviewed organization concepts that inform priorities](media/spot-v091/knowledge.png)
 
-The Knowledge tab holds what the desk knows about your organization — applications, accounts, teams,
-ownership and accepted risks — in Open Knowledge Format. Reviewed concepts change priorities, and the agent
+The Knowledge tab holds what RemediGenius knows about your organization (applications, accounts, teams,
+ownership and accepted risks) in Open Knowledge Format. Reviewed concepts change priorities, and the agent
 cites them. *Overview → What the desk is missing* lists the gaps that matter: unowned P1/P2 resources,
 accounts without a description.
 
@@ -43,15 +43,16 @@ Investigation is bounded and read-only. Fixes are proposals you review and apply
 
 A screenshot isn't live-AWS acceptance evidence for your account, and it isn't a model-reliability guarantee.
 Coverage depends on the services, regions and permissions you enable. The release's own fresh-Spot validation
-record — including what wasn't tested — is
+record, including what wasn't tested, is
 [VALIDATION.md](https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.1/VALIDATION.md).
 
 ---
 
 ## A reproducible synthetic demo
 
-For a no-AWS, no-model-key run, the offline demo pushes clearly synthetic findings through the real pipeline
-and writes the same board page a real scan writes:
+For CI and maintainer use, the offline demo pushes clearly synthetic findings through the real pipeline
+and writes the same board page a real scan writes. It is not a substitute for testing against your own AWS
+account:
 
 ```bash
 python tools/demo.py --html

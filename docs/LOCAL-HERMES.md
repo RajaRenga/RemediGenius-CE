@@ -6,7 +6,7 @@ existing Hermes and use the [pinned Docker workstation](WORKSTATION.md). Matchin
 clean-install certification; see the validation results and limits.
 
 Start from the matching CE source release or checkout; the wheel alone does not include this installer.
-Use a separate Python 3.11–3.13 environment for the desk (Hermes may use its own newer Python), and an AWS CLI
+Use a separate Python 3.11–3.13 environment for CE (Hermes may use its own newer Python), and an AWS CLI
 profile with read-only access to the intended account. PyArrow 23.0.1 and PyIceberg 0.12.0 stay pinned. For SSO, first run
 `aws sso login --profile YOUR_PROFILE`. Prefer a profile that assumes a dedicated read role.
 
@@ -47,7 +47,7 @@ may already exist. Correct the login/dependency issue and rerun. Installation do
 
 ## Differences from the containerized paths
 
-- The desk runs as a subprocess using the local credential environment. The desk read guard restricts
+- The engine runs as a subprocess using the local credential environment. The desk read guard restricts
   AWS calls, but **this path does not isolate AWS credentials from Hermes**. For separate credential
   boundaries use the [Docker workstation](WORKSTATION.md).
 - The default desk home is `~/.rgtriage`. Raw evidence and Iceberg facts use the local storage profile;

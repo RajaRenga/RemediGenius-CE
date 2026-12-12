@@ -1,4 +1,4 @@
-# AWS capabilities consumed — RemediGenius Community Edition
+# AWS capabilities consumed: RemediGenius Community Edition
 
 Reviewed each release. RemediGenius-CE consumes AWS-native conclusions where they exist and adds organizational
 context and the code fix. boto3 floor: 1.42 (Security Hub V2 APIs). Last reviewed for v0.3.0 (2026-10).

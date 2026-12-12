@@ -80,7 +80,7 @@ durable before the call it describes, so an interrupted executor reconciles inst
 
 `campaign_members` is the authoritative scope: the board preview is bounded on purpose, while decisions and approved
 actions read the frozen membership digest. A target discovered after approval starts a new campaign version and needs a
-new approval — it can never join an approved scope silently.
+new approval: it can never join an approved scope silently.
 
 `account_id`, `region`, `class_uid` and `event_day` are top-level columns as well as fields inside the OCSF
 record, so partitioning does not depend on nested access. `event_day` is the UTC observation day.

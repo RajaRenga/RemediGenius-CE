@@ -1,7 +1,7 @@
-# Continuous improvement — RemediGenius Community Edition
+# Continuous improvement: RemediGenius Community Edition
 
 RemediGenius-CE gets better from its own use without a second agent runtime and without weakening its safety model.
-Hermes stays the only agent; the desk stays deterministic and read-only. Improvement happens offline, is measured on
+Hermes stays the only agent; CE stays deterministic and read-only. Improvement happens offline, is measured on
 a fixed evaluation organization, passes a security gate, and reaches the agent only after a person approves it in the
 dashboard.
 
@@ -43,7 +43,7 @@ edit them and the gate rejects a candidate that changes them.
 
 ## Using it
 
-1. Use the desk normally. Rate answers with `/rate up` or `/rate down what was wrong`, or just correct it in chat.
+1. Use RemediGenius normally. Rate answers with `/rate up` or `/rate down what was wrong`, or just correct it in chat.
 2. **Knowledge → Improve → Run checks** (free): the deterministic desk checks.
 3. **Evaluate all skills** (shows the token estimate first): the baseline per task.
 4. **Optimize a skill** or **Fix one failed training task**. The job replays tasks with read-only tools and stops at
@@ -54,7 +54,7 @@ edit them and the gate rejects a candidate that changes them.
    the evaluation set, consolidate duplicates.
 7. Optional: turn on the nightly review (a Hermes cron job). Nightly optimization is off unless you enable it.
 
-Command line (desk, no model): `rgtriage improve suite | tasks | traces | failures | lessons | gaps | cases-mined |
+Command line (CE, no model): `rgtriage improve suite | tasks | traces | failures | lessons | gaps | cases-mined |
 consolidate | hint REF | lint --skill-file F | gate …`.
 
 ## Where things live
