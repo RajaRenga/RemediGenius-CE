@@ -122,3 +122,31 @@ def test_plugin_manifest_has_no_capabilities_mapping():
     manifest = yaml.safe_load((ROOT / "profiles/remedigenius/plugins/rg-triage/plugin.yaml").read_text(encoding="utf-8"))
     assert isinstance(manifest.get("capabilities", []), list)
     assert manifest["provides_tools"] and manifest["provides_hooks"]
+
+
+@pytest.mark.parametrize("script", ["deploy/aws-single/host.py", "tools/workstation.py", "tools/install_local_hermes.py"])
+def test_installed_plugin_does_not_pull_the_engine_into_hermes(script, tmp_path):
+    """Hermes 1.x resolves python_dependencies before enabling any plugin, so one unpublished or unreachable pin blocks
+    every enable. Installers that run the engine elsewhere drop the block; the published manifest keeps it."""
+    import shutil
+    spec = importlib.util.spec_from_file_location("plugin_installer", ROOT / script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    source = ROOT / "profiles/remedigenius/plugins/rg-triage"
+    published = yaml.safe_load((source / "plugin.yaml").read_text(encoding="utf-8"))
+    version = yaml.safe_load((ROOT / "profiles/remedigenius/distribution.yaml").read_text(encoding="utf-8"))["version"]
+    assert published["python_dependencies"] == [f"remedigenius-community=={version}"]
+    installed = tmp_path / "rg-triage"
+    shutil.copytree(source, installed)
+    module.drop_engine_dependency(installed)
+    module.drop_engine_dependency(installed)  # idempotent: Spot applies it to the package and to the synced copy
+    manifest = yaml.safe_load((installed / "plugin.yaml").read_text(encoding="utf-8"))
+    published.pop("python_dependencies")
+    assert manifest == published
+
+
+def test_every_install_path_drops_the_engine_dependency():
+    host = (ROOT / "deploy/aws-single/host.py").read_text(encoding="utf-8")
+    assert host.count("drop_engine_dependency(") == 3  # definition, `hermes profile install` package, synced copy
+    for name in ("tools/workstation.py", "tools/install_local_hermes.py"):
+        assert (ROOT / name).read_text(encoding="utf-8").count("drop_engine_dependency(") == 2, name

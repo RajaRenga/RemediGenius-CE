@@ -9,6 +9,10 @@
   command or approval behaviour changed, and the plugin still loads on Hermes 0.23.1.
 - The plugin loads and keeps its credential guard and held replies under both `plugins.isolation` modes that
   Hermes 1.x offers (`in_process`, the default, and `host`).
+- Fix installs on Hermes 1.x stalling at "enable plugin". Hermes 1.x resolves every enabled plugin's Python
+  dependencies into its own environment first, so the Spot, workstation and native installers now leave
+  `python_dependencies` out of the copy they install: the engine runs outside Hermes on those paths. The published
+  plugin keeps the dependency, which a marketplace install needs.
 - New offline test: the installer, every image pin and the Spot release gate must name the same Hermes version.
 - CI now installs FastAPI, so the dashboard plugin API tests run there instead of being skipped.
 - No change to IAM, storage, table schemas or Python dependency pins.

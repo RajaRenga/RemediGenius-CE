@@ -81,6 +81,18 @@ def preflight(hermes: str, profile: str) -> None:
           "AWS access, model access and runtime behavior have not been checked.")
 
 
+def drop_engine_dependency(plugin: Path) -> None:
+    """Remove `python_dependencies` from an installed copy of the rg-triage manifest.
+
+    The plugin runs the engine with this installer's Python (local.json), never with Hermes's.
+    Hermes 1.x resolves the dependencies of every enabled plugin into its own environment before it enables any
+    plugin, so leaving the block in place pulls the engine into Hermes and makes the install depend on PyPI.
+    The published plugin keeps it: a marketplace install has no other engine."""
+    manifest = plugin / "plugin.yaml"
+    text = manifest.read_text(encoding="utf-8")
+    manifest.write_text(re.sub(r"(?m)^python_dependencies:\n(?:[ \t]+-.*(?:\n|\Z))+", "", text), encoding="utf-8")
+
+
 def merge_config(path: Path, model_from_template: bool) -> None:
     current = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
     current = current or {}
@@ -192,6 +204,7 @@ def main() -> None:
     if plugin_dest.exists():
         shutil.rmtree(plugin_dest)
     shutil.copytree(SOURCE / "plugins" / "rg-triage", plugin_dest, ignore=shutil.ignore_patterns("__pycache__", "local.json"))
+    drop_engine_dependency(plugin_dest)
     home = Path(args.rgtriage_home).expanduser()
     home.mkdir(parents=True, exist_ok=True)
     (home / "proposals").mkdir(exist_ok=True)

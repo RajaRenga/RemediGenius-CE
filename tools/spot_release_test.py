@@ -209,19 +209,19 @@ print(m.on_pre_tool_call('read_file',{'path':'/opt/data/.rg-operator-token'}).ge
   r=$(sudo -u '#10002' sh -c 'echo tamper >> /data/rggithub/_probe.json' 2>&1 | head -1); check "validation user cannot modify the GitHub policy" $(echo "$r" | grep -qi "permission denied"; echo $?) "$r $(cat /data/rggithub/_probe.json | cut -c1-20)"
   r=$(sudo -u '#10002' ls /data/rggithub 2>&1 | head -1); check "validation user cannot even list the key folder" $(echo "$r" | grep -qi "permission denied"; echo $?) "$r"
   c=$(sudo -u '#10002' curl -s -m 5 -o /dev/null -w '%{http_code}' http://169.254.169.254/latest/meta-data/ 2>&1); check "validation user cannot reach the instance metadata service" $([ "$c" = 000 ]; echo $?) "http $c"
-  mkdir -p /data/iac/_rgtest; printf 'locals {\n  a = 1\n}\n' > /data/iac/_rgtest/main.tf; chown -R 10000:10000 /data/iac/_rgtest; printf 'locals {\n  b = 2\n}\n' > /opt/data/proposals/_t.tf; chown 10000:10000 /opt/data/proposals/_t.tf
+  mkdir -p /data/iac/_rgtest; printf 'locals {\n  a = 1\n}\n' > /data/iac/_rgtest/main.tf; printf '# no providers\n' > /data/iac/_rgtest/.terraform.lock.hcl; chown -R 10000:10000 /data/iac/_rgtest; printf 'locals {\n  b = 2\n}\n' > /opt/data/proposals/_t.tf; chown 10000:10000 /opt/data/proposals/_t.tf
   rm -f /data/rgtriage/stolen.pem /data/rgtriage/stolen.tf
   o1=$(rgdesk validate --module /data/iac/_rgtest --file /data/rggithub/_probe.pem=/data/rgtriage/stolen.pem 2>&1 | tail -1 | cut -c1-90)
   o2=$(rgdesk validate --module /data/iac/_rgtest --file /opt/data/proposals/_t.tf=/data/rgtriage/stolen.tf 2>&1 | tail -1 | cut -c1-90)
   o3=$(rgdesk validate --module /data/rggithub --file /opt/data/proposals/_t.tf=a.tf 2>&1 | tail -1 | cut -c1-90)
   check "the key cannot be copied out through validate (absolute destination, key as source, key folder as module)" $( (echo "$o1" | grep -q DENIED && echo "$o2" | grep -q "safe relative" && echo "$o3" | grep -q DENIED && [ ! -e /data/rgtriage/stolen.pem ] && [ ! -e /data/rgtriage/stolen.tf ]); echo $?) "$o1 | $o2"
   o4=$(rgdesk validate --module /data/iac/_rgtest --file /opt/data/proposals/_t.tf=extra.tf 2>&1 | tail -1 | cut -c1-80)
-  check "normal proposal validation works through the validation service" $(echo "$o4" | grep -q "VALID"; echo $?) "$o4"
+  check "normal proposal validation works through the validation service" $(echo "$o4" | grep -q "^Result: VALID"; echo $?) "$o4"
   printf 'module "steal" {\n  source = "/data/rggithub"\n}\n' > /opt/data/proposals/_h.tf; chown 10000:10000 /opt/data/proposals/_h.tf
   printf 'SYNTHETIC-BROKER-KEY-DO-NOT-LEAK' > /data/rggithub/_probe.pem; chown 10000:10000 /data/rggithub/_probe.pem; chmod 600 /data/rggithub/_probe.pem
-  o5=$(rgdesk validate --module /data/iac/_rgtest --file /opt/data/proposals/_h.tf=evil.tf 2>&1 | tr '\n' ' ' | cut -c1-160)
+  o5=$(rgdesk validate --module /data/iac/_rgtest --file /opt/data/proposals/_h.tf=evil.tf 2>&1 | tr '\n' ' ')
   leak=$(grep -rl "SYNTHETIC-BROKER-KEY" /data/rgtriage /data/hermes /data/iac /var/lib/rgvalidate 2>/dev/null | head -1)
-  check "a hostile module pointing at the key folder cannot read it, and the key text appears nowhere the agent can read" $(echo "$o5" | grep -qE "init: FAILED|Unreadable module directory" && [ -z "$leak" ]; echo $?) "$o5 leak=[$leak]"
+  check "a hostile module pointing at the key folder cannot read it, and the key text appears nowhere the agent can read" $(echo "$o5" | grep -q "Unreadable module directory" && [ -z "$leak" ]; echo $?) "$(echo "$o5" | grep -o "Unreadable module directory" | head -1) leak=[$leak]"
   rm -rf /data/iac/_rgtest /opt/data/proposals/_t.tf /opt/data/proposals/_h.tf /data/rggithub/_probe.pem /data/rggithub/_probe.json  # only our own probe files
   fw=$(iptables -S OUTPUT | grep -c "uid-owner 10002.*REJECT"); check "firewall blocks the validation user from metadata and private networks" $([ "$fw" -ge 3 ]; echo $?) "$fw rules"
 fi
@@ -336,9 +336,20 @@ def browser_checks(dashboard: str, login: dict, out: Path) -> list[tuple[str, bo
         except Exception:
             browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1440, "height": 1000})
-        errors, failures = [], []
+        errors, failures, upstream = [], [], set()
+
+        def on_console(message):
+            if message.type != "error":
+                return
+            url = (message.location or {}).get("url", "")
+            # Hermes 1.0.8 lists a bundled plugin whose script it does not ship, so its own dashboard logs a 404 on every
+            # page. Only a missing file of a plugin that is not ours is set aside, and the report names it.
+            if "status of 404" in message.text and "/dashboard-plugins/" in url and "/rg-" not in url:
+                upstream.add(url.split("/dashboard-plugins/", 1)[1][:100])
+                return
+            errors.append(f"{message.text[:200]} {url.split('/', 3)[-1][:100]}".strip())
         page.on("pageerror", lambda e: errors.append(str(e)[:200]))
-        page.on("console", lambda m: errors.append(m.text[:200]) if m.type == "error" else None)
+        page.on("console", on_console)
         page.on("response", lambda r: failures.append(f"{r.status} {r.url.split('/', 3)[-1][:100]}")
                 if "/api/" in r.url and r.status >= 400 else None)
         page.goto(f"{dashboard}/login", wait_until="networkidle")
@@ -373,7 +384,8 @@ def browser_checks(dashboard: str, login: dict, out: Path) -> list[tuple[str, bo
         except Exception as exc:
             results.append(("dashboard Knowledge tab renders the graph", False, str(exc).splitlines()[0]))
         page.screenshot(path=str(out / "dashboard-knowledge.png"))
-        results.append(("dashboard without browser errors", not errors, "; ".join(errors[:3]) or "none"))
+        results.append(("dashboard without browser errors", not errors, "; ".join(errors[:3]) or
+                        "none" + (f" from CE; Hermes itself misses {', '.join(sorted(upstream))}" if upstream else "")))
 
         errors.clear()
         failures.clear()

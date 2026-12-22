@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -432,6 +433,18 @@ print(reply.get("stdout", "") if reply.get("rc") == 0 else "rgtriage watch faile
 '''
 
 
+def drop_engine_dependency(plugin: Path) -> None:
+    """Remove `python_dependencies` from an installed copy of the rg-triage manifest.
+
+    The desk service runs the engine; the agent container only talks to its socket.
+    Hermes 1.x resolves the dependencies of every enabled plugin into its own environment before it enables any
+    plugin, so leaving the block in place pulls the engine into Hermes and makes the install depend on PyPI.
+    The published plugin keeps it: a marketplace install has no other engine."""
+    manifest = plugin / 'plugin.yaml'
+    text = manifest.read_text(encoding='utf-8')
+    manifest.write_text(re.sub(r"(?m)^python_dependencies:\n(?:[ \t]+-.*(?:\n|\Z))+", "", text), encoding='utf-8')
+
+
 def sync_profile(source: Path, hermes_home: Path):
     """Refresh code-owned profile files and delivery settings; preserve model, secrets, sessions and memory."""
     package = source / 'profiles/remedigenius'
@@ -458,6 +471,7 @@ def sync_profile(source: Path, hermes_home: Path):
     if plugin.exists():
         shutil.rmtree(plugin)
     shutil.copytree(package / 'plugins/rg-triage', plugin, ignore=shutil.ignore_patterns('__pycache__'))
+    drop_engine_dependency(plugin)
     (plugin / 'local.json').write_text(json.dumps({'socket': SOCKET.as_posix(), 'home': DESK.as_posix(), 'proposals': PROPOSALS}))
     scripts = profile / 'scripts'
     scripts.mkdir(exist_ok=True)
@@ -756,6 +770,7 @@ def main():
     if PACKAGE.exists():
         shutil.rmtree(PACKAGE)
     shutil.copytree(SOURCE / 'profiles/remedigenius', PACKAGE)
+    drop_engine_dependency(PACKAGE / 'plugins/rg-triage')
     config = PACKAGE / 'config.yaml'
     config.write_text(seed_model(config.read_text(), (cfg['model_name'], cfg['model_base_url']) if model_key else None))
     for name, body in units(cfg).items():
