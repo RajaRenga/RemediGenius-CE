@@ -10,6 +10,7 @@
 - The plugin loads and keeps its credential guard and held replies under both `plugins.isolation` modes that
   Hermes 1.x offers (`in_process`, the default, and `host`).
 - New offline test: the installer, every image pin and the Spot release gate must name the same Hermes version.
+- CI now installs FastAPI, so the dashboard plugin API tests run there instead of being skipped.
 - No change to IAM, storage, table schemas or Python dependency pins.
 
 ## v0.9.3 — marketplace security patch
