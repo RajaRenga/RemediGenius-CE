@@ -1,5 +1,19 @@
 # Upgrading RemediGenius Community Edition
 
+## To v0.9.4 (from v0.9.1 to v0.9.3)
+
+v0.9.4 moves the pinned Hermes from 0.23.1 to 1.0.8. Storage, IAM and Python dependency pins are unchanged.
+
+- **Keep a way back.** Hermes 1.0.8 upgrades its session database and configuration the first time it opens an
+  older Hermes home. Rolling back needs the pre-upgrade Hermes home as well as the old image, so back up the home
+  (or keep its checkpoint) first.
+- **Existing Hermes:** run `hermes update --backup`, confirm `hermes --version` shows 1.0.8, then check out this
+  release, reinstall its package (`python -m pip install -e .`) and rerun `tools/install_local_hermes.py`.
+- **Docker workstation:** `git pull`, then `python tools/workstation.py start`.
+- **Spot:** apply this release's Terraform with its archive, checkpoint, then replace the instance. An AMI baked
+  with the older Hermes image is refused; use the clean Amazon Linux bootstrap or bake a new image.
+- **Marketplace plugin only:** `hermes plugins update remedigenius`. It works on Hermes 0.23.1 and later.
+
 ## Complete-view recovery candidate (after v0.9.0)
 
 This candidate pins Hermes 0.23.1 by immutable Docker digest. Native profile installation requires that exact

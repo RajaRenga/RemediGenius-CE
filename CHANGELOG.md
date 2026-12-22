@@ -1,5 +1,17 @@
 # Changelog — RemediGenius Community Edition (RemediGenius-CE)
 
+## v0.9.4 — Hermes 1.0.8
+
+- Pin Hermes 1.0.8 by immutable Docker digest for the Spot and workstation installs, and require that version
+  for native profile adoption (was 0.23.1). The profile config is stamped with that release's schema (60).
+- The plugin manifest no longer carries a `capabilities:` mapping. Hermes 1.x expects a list there and logged a
+  warning on every start; `provides_tools` and `provides_hooks` already declare the same thing. No tool, hook,
+  command or approval behaviour changed, and the plugin still loads on Hermes 0.23.1.
+- The plugin loads and keeps its credential guard and held replies under both `plugins.isolation` modes that
+  Hermes 1.x offers (`in_process`, the default, and `host`).
+- New offline test: the installer, every image pin and the Spot release gate must name the same Hermes version.
+- No change to IAM, storage, table schemas or Python dependency pins.
+
 ## v0.9.3 — marketplace security patch
 
 - Terraform validation can no longer run model-chosen provider code: `validate` needs the user's

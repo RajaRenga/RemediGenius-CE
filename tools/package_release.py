@@ -95,7 +95,7 @@ def release(version: str) -> dict:
         digests[wheel.name] = hashlib.sha256(wheel.read_bytes()).hexdigest()
     (out / "SHA256SUMS").write_text("".join(f"{d}  {n}\n" for n, d in sorted(digests.items())), newline="\n")  # LF: sha256sum -c
     manifest = {"product": "RemediGenius Community Edition (RemediGenius-CE)", "version": version, "source_commit": commit,
-                "hermes_image": "nousresearch/hermes-agent:v0.23.1@sha256:276d44685c65c0cb2a25f190b63c65c8906f9dc76486fb1c05ae71b5826bda08",
+                "hermes_image": "nousresearch/hermes-agent:v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0",
                 "validated_model": "deepseek-v4.1-flash", "validation": "docs/RELEASE-VALIDATION.md", "files": digests}
     (out / "RELEASE.json").write_text(json.dumps(manifest, indent=1) + "\n", newline="\n")
     return manifest

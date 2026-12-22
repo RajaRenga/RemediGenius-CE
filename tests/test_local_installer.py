@@ -17,7 +17,7 @@ def installer():
     return module
 
 
-@pytest.mark.parametrize("version", ["0.21.7", "0.22.0", "0.23.1-dev", "unknown", "0.23.10", "0.23.1+local"])
+@pytest.mark.parametrize("version", ["0.21.7", "0.23.1", "1.0.7", "1.0.8-dev", "unknown", "1.0.80", "1.0.8+local"])
 def test_incompatible_hermes_cannot_install(installer, monkeypatch, tmp_path, version):
     monkeypatch.setattr(installer.sys, "argv", ["installer", "--rgtriage-home", str(tmp_path / "desk")])
     monkeypatch.setattr(installer.subprocess, "run", lambda *a, **k:
@@ -41,8 +41,8 @@ def test_check_only_does_not_install_or_call_aws(installer, monkeypatch, tmp_pat
     def version(cmd, **kwargs):
         calls.append(cmd)
         return subprocess.CompletedProcess(cmd, 0, stdout=(
-            "Hermes Agent v0.23.1 (2026.9.24) · upstream 3b421578\n"
-            "Install directory: /opt/hermes\nInstall method: docker\nPython: 3.14.7\nOpenAI SDK: 2.24.0\n"), stderr="")
+            "Hermes Agent v1.0.8 (2026.9.24) · upstream a6a70598\n"
+            "Install directory: /opt/hermes\nInstall method: docker\nPython: 3.14.9\nOpenAI SDK: 2.54.0\n"), stderr="")
     monkeypatch.setattr(installer.subprocess, "run", version)
     monkeypatch.setattr(installer.sys, "argv", ["installer", "--check", "--hermes", "test-hermes",
                                                "--rgtriage-home", str(tmp_path / "desk")])
@@ -103,3 +103,22 @@ def test_local_install_bootstraps_first_scan_tables_and_preserves_existing_view(
     restored = repository.Repository.open()
     assert restored.load_latest() == snapshot
     restored.close()
+
+
+def test_hermes_pin_is_the_same_everywhere(installer):
+    """One Hermes version per release: the installer, every image pin and the Spot gate must agree."""
+    import re
+    pin = re.compile(r"nousresearch/hermes-agent:v([\d.]+)@(sha256:[0-9a-f]{64})")
+    found = {name: set(pin.findall((ROOT / name).read_text(encoding="utf-8")))
+             for name in ("deploy/aws-single/main.tf", "tools/workstation.py", "tools/package_release.py")}
+    assert len(set().union(*found.values())) == 1 and all(len(v) == 1 for v in found.values()), found
+    assert {version for pins in found.values() for version, _ in pins} == {installer.SUPPORTED_HERMES}
+    gate = (ROOT / "tools/spot_release_test.py").read_text(encoding="utf-8")
+    assert f"Hermes Agent v{installer.SUPPORTED_HERMES} " in gate
+
+
+def test_plugin_manifest_has_no_capabilities_mapping():
+    """Hermes 1.x reads `capabilities` as a list and warns on a mapping; the provides_* lists are the declaration."""
+    manifest = yaml.safe_load((ROOT / "profiles/remedigenius/plugins/rg-triage/plugin.yaml").read_text(encoding="utf-8"))
+    assert isinstance(manifest.get("capabilities", []), list)
+    assert manifest["provides_tools"] and manifest["provides_hooks"]

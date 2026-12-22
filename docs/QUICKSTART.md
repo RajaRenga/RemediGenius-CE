@@ -6,7 +6,7 @@ new, start with the Docker workstation: it's the lowest-friction first run and n
 | You are… | Path | Rough time |
 | --- | --- | --- |
 | New, just want to see it work | [Docker workstation](#path-1-docker-workstation-start-here) | ~15 min |
-| Already running Hermes 0.23.1 | [Existing Hermes](#path-2-existing-hermes) | ~10 min |
+| Already running Hermes 1.0.8 | [Existing Hermes](#path-2-existing-hermes) | ~10 min |
 | Want an always-on installation in your AWS account | [AWS Spot](#path-3-aws-spot) | ~30 min |
 
 Every path needs the same three things:
@@ -126,7 +126,7 @@ Full reference: [WORKSTATION.md](WORKSTATION.md).
 
 ## Path 2: Existing Hermes
 
-Already running Hermes **0.23.1**? Add the `remedigenius` profile and reuse your model configuration. On other
+Already running Hermes **1.0.8**? Add the `remedigenius` profile and reuse your model configuration. On other
 Hermes versions, use the Docker workstation above instead — it runs alongside your install without changing it.
 
 ```sh

@@ -28,7 +28,7 @@ import yaml
 REPO = Path(__file__).resolve().parents[1]
 SOURCE = REPO / "profiles" / "remedigenius"
 TOOLSETS = ["skills", "clarify", "file", "rg_triage"]
-SUPPORTED_HERMES = "0.23.1"
+SUPPORTED_HERMES = "1.0.8"
 WATCH_SCRIPT = '''"""Hermes cron script: print new P1/P2 security findings; print nothing when there is nothing new."""
 import os, subprocess, sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")

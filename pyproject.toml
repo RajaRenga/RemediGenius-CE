@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "remedigenius-community"
-version = "0.9.3"
+version = "0.9.4"
 description = "RemediGenius Community Edition (RemediGenius-CE): AWS security triage desk on the Hermes agent"
 readme = "PYPI.md"
 authors = [{name = "RemediGenius", email = "raj@iacgenius.com"}]
@@ -50,4 +50,4 @@ Repository = "https://github.com/RajaRenga/RemediGenius-CE"
 Documentation = "https://github.com/RajaRenga/RemediGenius-CE#readme"
 Issues = "https://github.com/RajaRenga/RemediGenius-CE/issues"
 Changelog = "https://github.com/RajaRenga/RemediGenius-CE/blob/main/CHANGELOG.md"
-"Release validation" = "https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.2/VALIDATION.md"
+"Release validation" = "https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.4/VALIDATION.md"

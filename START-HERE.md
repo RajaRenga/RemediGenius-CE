@@ -29,7 +29,7 @@ add detectors, replace your AWS security services, or tell you an account is sec
 | Dashboard | `http://127.0.0.1:9125` | SSM port-forward to `http://127.0.0.1:9125` |
 | Guide | [docs/WORKSTATION.md](docs/WORKSTATION.md) | [deploy/aws-single/README.md](deploy/aws-single/README.md) |
 
-Already running Hermes 0.23.1? Start with [docs/LOCAL-HERMES.md](docs/LOCAL-HERMES.md): check compatibility,
+Already running Hermes 1.0.8? Start with [docs/LOCAL-HERMES.md](docs/LOCAL-HERMES.md): check compatibility,
 reuse your model configuration, connect an AWS profile and run the first scan. On other versions, the pinned
 Docker workstation runs alongside your existing install without changing it.
 

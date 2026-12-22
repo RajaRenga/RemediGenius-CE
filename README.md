@@ -4,7 +4,7 @@ Turn AWS security findings into a prioritized queue, evidence-backed investigati
 
 [![Latest release](https://img.shields.io/github/v/release/RajaRenga/RemediGenius-CE?label=release)](https://github.com/RajaRenga/RemediGenius-CE/releases/latest)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-Tested with Hermes 0.23.1
+Tested with Hermes 1.0.8
 
 [![RemediGenius Community Edition: AWS security triage on the Hermes agent](docs/media/marketplace-banner.png)](https://github.com/RajaRenga/RemediGenius-CE/releases/latest)
 
@@ -63,7 +63,7 @@ full references.
 
 | Path | What you need | Start here |
 | --- | --- | --- |
-| Existing Hermes 0.23.1 | Your existing model configuration; CE adds a dedicated `remedigenius` profile | [Add CE to Hermes](docs/LOCAL-HERMES.md) |
+| Existing Hermes 1.0.8 | Your existing model configuration; CE adds a dedicated `remedigenius` profile | [Add CE to Hermes](docs/LOCAL-HERMES.md) |
 | Docker workstation | Docker and a model provider; the pinned runtime runs alongside your current tools | [Run locally](docs/WORKSTATION.md) |
 | AWS Spot | Your AWS account, a reviewed IAM setup, and a model provider | [Deploy in AWS](deploy/aws-single/README.md) |
 

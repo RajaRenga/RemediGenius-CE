@@ -49,7 +49,7 @@ HOST_CHECKS = r"""
 check() { if [ "$2" = 0 ]; then echo "CHECK|$1|PASS|$3"; else echo "CHECK|$1|FAIL|$3"; fi; }
 H="docker exec --user 10000:10000 remedigenius hermes"
 hv=$($H --version 2>&1)
-check "Hermes pinned version" $(echo "$hv" | grep -q 'Hermes Agent v0.23.1 '; echo $?) "$(echo "$hv" | head -1)"
+check "Hermes pinned version" $(echo "$hv" | grep -q 'Hermes Agent v1.0.8 '; echo $?) "$(echo "$hv" | head -1)"
 expected_image=$(python3 -c "import json; print(json.load(open('/opt/remedigenius/config.json'))['image'])")
 actual_image=$(docker inspect remedigenius --format '{{.Config.Image}}')
 check "Hermes uses configured immutable image" $([ "$actual_image" = "$expected_image" ] && echo "$actual_image" | grep -q '@sha256:'; echo $?) "image identity matches deployment"

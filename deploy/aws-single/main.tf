@@ -243,7 +243,7 @@ locals {
     analytics_workgroup = aws_athena_workgroup.analytics.name,
     warehouse           = "s3://${aws_s3_bucket.data.id}/warehouse",
     raw_retention_days  = var.raw_retention_days,
-    image               = "nousresearch/hermes-agent:v0.23.1@sha256:276d44685c65c0cb2a25f190b63c65c8906f9dc76486fb1c05ae71b5826bda08"
+    image               = "nousresearch/hermes-agent:v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0"
   }
 }
 
