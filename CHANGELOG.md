@@ -13,6 +13,9 @@
   dependencies into its own environment first, so the Spot, workstation and native installers now leave
   `python_dependencies` out of the copy they install: the engine runs outside Hermes on those paths. The published
   plugin keeps the dependency, which a marketplace install needs.
+- Fix the first install into an existing Hermes stopping at "installation id is not configured". The installer now gives
+  a new installation its own id in `triage.yaml`; an existing configuration is left as it is.
+- The installer waits up to 60 seconds for Hermes to answer: its first start after an update is slow.
 - New offline test: the installer, every image pin and the Spot release gate must name the same Hermes version.
 - CI now installs FastAPI, so the dashboard plugin API tests run there instead of being skipped.
 - No change to IAM, storage, table schemas or Python dependency pins.

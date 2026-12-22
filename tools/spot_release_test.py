@@ -491,7 +491,9 @@ def main():
             briefing = instance.shell("timeout 600 docker exec --user 10000:10000 remedigenius "
                                       "hermes -p remedigenius chat -q 'hi' 2>&1 | tail -c 6000", timeout=700)
     except BaseException as exc:
-        results.append(("run completed", False, str(exc).splitlines()[0] if str(exc) else type(exc).__name__))
+        # The first line only names the command; the reason (a Terraform error, say) is at the end.
+        say(mask(str(exc) or type(exc).__name__))
+        results.append(("run completed", False, " ".join(str(exc).split())[-600:] or type(exc).__name__))
     finally:
         if args.keep:
             say(f"--keep: stack left running. Destroy it with: terraform -chdir={stack} destroy -state={state}")

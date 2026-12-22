@@ -1,6 +1,7 @@
 """Offline adoption checks: incompatible installs fail before profile mutation."""
 import importlib.util
 from pathlib import Path
+import shutil
 import subprocess
 
 import pytest
@@ -128,7 +129,6 @@ def test_plugin_manifest_has_no_capabilities_mapping():
 def test_installed_plugin_does_not_pull_the_engine_into_hermes(script, tmp_path):
     """Hermes 1.x resolves python_dependencies before enabling any plugin, so one unpublished or unreachable pin blocks
     every enable. Installers that run the engine elsewhere drop the block; the published manifest keeps it."""
-    import shutil
     spec = importlib.util.spec_from_file_location("plugin_installer", ROOT / script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -150,3 +150,26 @@ def test_every_install_path_drops_the_engine_dependency():
     assert host.count("drop_engine_dependency(") == 3  # definition, `hermes profile install` package, synced copy
     for name in ("tools/workstation.py", "tools/install_local_hermes.py"):
         assert (ROOT / name).read_text(encoding="utf-8").count("drop_engine_dependency(") == 2, name
+
+
+def test_fresh_install_config_can_initialize_storage(installer, tmp_path, monkeypatch):
+    """`rgtriage init` writes no storage identity; the installer must add one or recovery blocks the first install."""
+    from rgtriage import repository
+
+    monkeypatch.setenv("RGTRIAGE_HOME", str(tmp_path))
+    monkeypatch.setenv("RGTRIAGE_CONFIG", str(tmp_path / "triage.yaml"))
+    config = tmp_path / "triage.yaml"
+    config.write_text("name: fresh  # comment kept\nregions: [us-east-1]\naccounts: []\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="installation id is not configured"):
+        installer.initialize_storage(tmp_path)
+    for leftover in tmp_path.glob("cache*"):  # back to a machine that has never opened the store
+        shutil.rmtree(leftover) if leftover.is_dir() else leftover.unlink()
+    installer.record_installation_id(config)
+    written = config.read_text(encoding="utf-8")
+    assert "# comment kept" in written
+    installer.initialize_storage(tmp_path)
+    installer.record_installation_id(config)  # an existing identity is never replaced
+    assert config.read_text(encoding="utf-8") == written
+    repo = repository.Repository.open()
+    assert repo.cache.installation_id() == yaml.safe_load(written)["storage"]["installation_id"]
+    repo.close()

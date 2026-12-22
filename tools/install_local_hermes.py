@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 
 import yaml
@@ -127,6 +128,16 @@ def merge_config(path: Path, model_from_template: bool) -> None:
     streaming.update(template["streaming"])
     current["streaming"] = streaming
     path.write_text(yaml.safe_dump(current, sort_keys=False, allow_unicode=True), encoding="utf-8")
+
+
+def record_installation_id(config: Path) -> None:
+    """Give a new installation its own identity. Storage recovery refuses an empty cache without one, because it could
+    not tell this installation's catalog from somebody else's; the id also lets a lost cache be rebuilt later."""
+    text = config.read_text(encoding="utf-8")
+    if (yaml.safe_load(text) or {}).get("storage"):
+        return
+    config.write_text(text.rstrip("\n") + "\n\n# Durable history on this computer. Keep the id: it ties the stored history to this installation.\n"
+                      f"storage:\n  profile: local\n  installation_id: local-{uuid.uuid4().hex[:12]}\n", encoding="utf-8")
 
 
 def initialize_storage(home: Path) -> None:
@@ -251,6 +262,7 @@ def main() -> None:
         if result.returncode:
             sys.exit("AWS configuration initialization failed; installation is incomplete. Check your AWS "
                      "profile/login, then retry with --aws-profile and --region. No scan has run.")
+        record_installation_id(home / "triage.yaml")
         print(f"  AWS configuration: {home / 'triage.yaml'}")
     else:
         print(f"  keeping existing {home / 'triage.yaml'}")
