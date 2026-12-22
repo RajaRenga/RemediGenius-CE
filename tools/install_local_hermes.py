@@ -64,7 +64,7 @@ def preflight(hermes: str, profile: str) -> None:
         raise SystemExit("Choose a dedicated profile name (letters, digits, hyphen or underscore), not default.")
     try:
         result = subprocess.run([hermes, "--version"], capture_output=True, text=True,
-                                encoding="utf-8", errors="replace", timeout=20)
+                                encoding="utf-8", errors="replace", timeout=60)  # the first start after an update is slow
     except (OSError, subprocess.TimeoutExpired):
         raise SystemExit("Cannot run Hermes. Supply --hermes PATH or use docs/WORKSTATION.md.") from None
     version = re.search(r"^Hermes(?: Agent)?(?: version)?\s+v?(\d+\.\d+\.\d+(?:[-+][\w.]+)?)(?![\w.])",
