@@ -66,6 +66,7 @@ full references.
 | Existing Hermes 1.0.8 | Your existing model configuration; CE adds a dedicated `remedigenius` profile | [Add CE to Hermes](docs/LOCAL-HERMES.md) |
 | Docker workstation | Docker and a model provider; the pinned runtime runs alongside your current tools | [Run locally](docs/WORKSTATION.md) |
 | AWS Spot | Your AWS account, a reviewed IAM setup, and a model provider | [Deploy in AWS](deploy/aws-single/README.md) |
+| Hermes marketplace plugin | Hermes 0.23.1 or later; adds triage to your current profile, without the dedicated profile or the CE dashboard tabs | `hermes plugins install remedigenius` · [Plugin guide](profiles/remedigenius/plugins/rg-triage/README.md) |
 
 However you run it, the first steps are the same:
 

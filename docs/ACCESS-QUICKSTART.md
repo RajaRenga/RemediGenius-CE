@@ -11,9 +11,8 @@ Use this procedure after installing CE with [existing Hermes](LOCAL-HERMES.md),
 [Docker](WORKSTATION.md), or [Spot](../deploy/aws-single/README.md). You don't need account IDs or roles
 from another deployment. The preparation tool uses Python's standard library and makes **no AWS calls**.
 
-**Availability:** this generator and the updated templates are development-branch additions after v0.9.0.
-They are not in the already-published v0.9.0 assets. Use the matching source checkout containing this guide;
-do not mix its commands with older templates. They are included in the next source/Spot package build.
+**Availability:** this generator and the updated templates ship with v0.9.1 and later. Use the templates from the same
+release as this guide; do not mix its commands with older templates.
 
 ## 1. Choose your starting point
 

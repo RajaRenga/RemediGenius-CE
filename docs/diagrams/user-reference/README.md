@@ -15,7 +15,7 @@ viewers; GitHub displays their source instead of executing them.
 
 These are logical architecture maps, not measured timelines or physical subnet drawings. Infrastructure
 shows the standard AWS deployment; the guide explains native Hermes and Docker differences. Account
-access includes post-v0.9.0 development work, not a claim about the published v0.9.0 archive.
+access applies to v0.9.1 and later.
 
 Diagram tooling: Archify 3.2.0. Source references pin commit
 `dcc2abd7c69e3ab47acc27db58d24476bf04da54` for the original four diagrams; the two permission diagrams pin

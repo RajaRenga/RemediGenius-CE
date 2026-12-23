@@ -109,7 +109,7 @@ The optional `--profile` retains explicit reader ARNs, including alternate names
 account must have a reader ARN; workstation `aws_profile` credentials are rejected. The probe overrides
 collection caps and tests every supplied account in the requested regions. `--expected-runtime-role`
 rejects a different assumed role, preventing an administrator session from being mistaken for runtime
-proof. Both options are post-v0.9.0 additions; use the matching source checkout.
+proof. Both options need v0.9.1 or later.
 
 The proof writes only its local report: no scan commit, model call or production checkpoint. It uses
 bounded source collection plus IAM/CloudTrail reads. Read the account/region/source outcomes rather

@@ -8,17 +8,18 @@ v0.9.4 moves the pinned Hermes from 0.23.1 to 1.0.8. Storage, IAM and Python dep
   older Hermes home. Rolling back needs the pre-upgrade Hermes home as well as the old image, so back up the home
   (or keep its checkpoint) first.
 - **Existing Hermes:** run `hermes update --backup`, confirm `hermes --version` shows 1.0.8, then check out this
-  release, reinstall its package (`python -m pip install -e .`) and rerun `tools/install_local_hermes.py`.
+  release, reinstall its package (`python -m pip install -e .`) and rerun `tools/install_local_hermes.py`. A running
+  gateway loads the updated plugin; start a new chat afterwards.
 - **Docker workstation:** `git pull`, then `python tools/workstation.py start`.
 - **Spot:** apply this release's Terraform with its archive, checkpoint, then replace the instance. An AMI baked
   with the older Hermes image is refused; use the clean Amazon Linux bootstrap or bake a new image.
-- **Marketplace plugin only:** `hermes plugins update remedigenius`. It works on Hermes 0.23.1 and later.
+- **Marketplace plugin only:** `hermes plugins update remedigenius`. It works on Hermes 0.23.1 and later. The
+  marketplace offers a new version only after the Hermes maintainers merge its listing, so it can trail this repository.
 
-## Complete-view recovery candidate (after v0.9.0)
+## To v0.9.1 (from v0.9.0)
 
-This candidate pins Hermes 0.23.1 by immutable Docker digest. Native profile installation requires that exact
-version, so update Hermes before running the CE installer; other versions are not certified by this release. The
-deployment keeps the same credential-separated desk and S3/Iceberg storage.
+This section is history; to install the current release, follow the section above. v0.9.1 pinned Hermes 0.23.1 by immutable Docker digest. Native profile installation required that
+exact version. The deployment keeps the same credential-separated desk and S3/Iceberg storage.
 
 Before replacing an existing test installation, retain its Hermes-home checkpoint. Hermes advances its session
 database schema from 31 to 33, so rollback needs the pre-upgrade Hermes home as well as the old image. Don't clear

@@ -1,7 +1,7 @@
 # Customize your RemediGenius installation
 
-Read the [operator architecture](USER-ARCHITECTURE.md) first. This guide describes the post-v0.9.0
-development checkout; use matching code and templates. Keep private configuration out of Git.
+Read the [operator architecture](USER-ARCHITECTURE.md) first. This guide applies to v0.9.1 and
+later; use code and templates from the same release. Keep private configuration out of Git.
 
 ## Find the running configuration
 

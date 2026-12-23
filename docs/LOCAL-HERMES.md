@@ -2,7 +2,8 @@
 
 Add a dedicated `remedigenius` profile and reuse your working model configuration. This release targets
 Hermes 1.0.8, and the installer checks that version before changing profiles. On other versions, keep your
-existing Hermes and use the [pinned Docker workstation](WORKSTATION.md). Matching the version isn't a
+existing Hermes and use the [pinned Docker workstation](WORKSTATION.md), or add only the triage plugin with
+`hermes plugins install remedigenius` (Hermes 0.23.1 or later). Matching the version isn't a
 clean-install certification; see the validation results and limits.
 
 Start from the matching CE source release or checkout; the wheel alone does not include this installer.
@@ -20,8 +21,8 @@ hermes -p remedigenius chat
 ```
 
 Hermes 1.0.8 executes chat turns in the profile's gateway. The installer makes a running gateway load the
-new plugin; start a new chat afterwards. Restart the gateway after changing connection settings; changing an environment variable only in a new chat client does not
-reconfigure an already running gateway. For isolated testing, use a separate Hermes home and its own
+new plugin; start a new chat afterwards. Restart the gateway after changing connection settings; changing an
+environment variable only in a new chat client does not reconfigure an already running gateway. For isolated testing, use a separate Hermes home and its own
 gateway. Do not point a second gateway at the same home.
 
 `--check` checks the Hermes version and desk dependencies without installing or calling AWS. It does

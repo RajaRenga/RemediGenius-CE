@@ -118,7 +118,7 @@ closure.
 
 See [STORAGE.md](STORAGE.md) for authority, commit and recovery rules, and [AWS-CAPABILITIES.md](AWS-CAPABILITIES.md)
 for what each source can and cannot report.
-## Additive complete-view table (post-v0.9.0)
+## Additive complete-view table (v0.9.1 and later)
 
 `current_scan` is a new unpartitioned table; existing table fields and IDs are unchanged. It contains
 `installation_id` (string, ID 1), `scan_id` (SHA-256 string, ID 2), `format_version` (integer, ID 3), and
