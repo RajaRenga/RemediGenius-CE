@@ -91,6 +91,21 @@ def _actor(name: str | None) -> str:
 
 # ------------------------------------------------------------------ the desk
 
+def _engine_path(env: dict, python: str, src: str) -> dict:
+    """Set the import path for the process that runs the engine.
+
+    Hermes 1.x puts its own packages on PYTHONPATH. They are built for Hermes's Python, so an engine that runs on another
+    interpreter must not see them: its compiled dependencies would fail to load. On Hermes's own interpreter (a
+    marketplace install) that path is where the engine is, so it stays."""
+    if python and python != sys.executable:
+        env.pop("PYTHONHOME", None)
+        env.pop("PYTHONPATH", None)
+    path = [p for p in (src, env.get("PYTHONPATH", "")) if p]
+    if path:
+        env["PYTHONPATH"] = os.pathsep.join(path)
+    return env
+
+
 def _desk(args: list[str], timeout: int = 180) -> str:
     s = _settings()
     if s.get("socket"):
@@ -113,8 +128,7 @@ def _desk(args: list[str], timeout: int = 180) -> str:
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
         if s.get("home"):
             env["RGTRIAGE_HOME"] = s["home"]
-        if s.get("src"):
-            env["PYTHONPATH"] = s["src"] + os.pathsep + env.get("PYTHONPATH", "")
+        _engine_path(env, s.get("python") or "", s.get("src") or "")
         try:
             proc = subprocess.run([s.get("python") or sys.executable, "-m", "rgtriage", *args], capture_output=True, text=True,
                                   encoding="utf-8", errors="replace", timeout=timeout, env=env)

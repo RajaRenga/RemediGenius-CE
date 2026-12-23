@@ -194,3 +194,42 @@ def test_activation_reloads_a_running_gateway_and_keeps_our_config(installer, tm
     # Hermes reloads plugins only on a disabled -> enabled change, always for the named profile.
     assert calls == [["-p", "remedigenius", "plugins", action, "rg-triage"] for action in ("disable", "enable")]
     assert config.read_bytes() == before
+
+
+def _function(path, name):
+    """One function out of a plugin file that cannot be imported on its own."""
+    import ast
+    import os
+    import sys
+    tree = ast.parse((ROOT / path).read_text(encoding="utf-8"))
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+    scope = {"os": os, "sys": sys}
+    exec(compile(ast.Module([node], []), path, "exec"), scope)
+    return scope[name]
+
+
+@pytest.mark.parametrize("path", ["plugins/rg-triage/__init__.py", "dashboard-plugins/rg-knowledge/dashboard/plugin_api.py",
+                                  "dashboard-plugins/rg-knowledge/improve/runner.py"])
+def test_engine_on_another_python_never_sees_hermes_packages(path):
+    """Hermes 1.x exports PYTHONPATH with packages compiled for its own Python (ImportError from pydantic_core)."""
+    import os
+    import sys
+    text = (ROOT / "profiles/remedigenius" / path).read_text(encoding="utf-8")
+    assert text.count("_engine_path(") == 2 and text.count('env["PYTHONPATH"] =') == 1
+    engine_path = _function(f"profiles/remedigenius/{path}", "_engine_path")
+    hermes = {"PYTHONPATH": "/hermes/site-packages", "PYTHONHOME": "/hermes", "PATH": "/bin"}
+    assert engine_path(dict(hermes), "/desk/python", "/desk/src") == {"PYTHONPATH": "/desk/src", "PATH": "/bin"}
+    assert engine_path(dict(hermes), "/desk/python", "") == {"PATH": "/bin"}
+    # A marketplace install runs on Hermes's own interpreter, where that path is how the engine is found.
+    assert engine_path(dict(hermes), sys.executable, "") == hermes
+    assert engine_path(dict(hermes), "", "/s")["PYTHONPATH"] == os.pathsep.join(["/s", "/hermes/site-packages"])
+
+
+def test_watch_script_does_not_pass_hermes_packages_on(installer, tmp_path, monkeypatch):
+    import sys
+    (tmp_path / "rgtriage.py").write_text("import os; print(os.environ['PYTHONPATH'], 'PYTHONHOME' in os.environ)\n")
+    script = tmp_path / "watch.py"
+    script.write_text(installer.WATCH_SCRIPT.format(home=str(tmp_path), src=str(tmp_path), python=sys.executable), encoding="utf-8")
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path / "hermes-packages"))
+    result = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, cwd=tmp_path)
+    assert result.stdout.strip() == f"{tmp_path} False", result.stderr

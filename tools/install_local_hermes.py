@@ -33,8 +33,9 @@ SUPPORTED_HERMES = "1.0.8"
 WATCH_SCRIPT = '''"""Hermes cron script: print new P1/P2 security findings; print nothing when there is nothing new."""
 import os, subprocess, sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-env = dict(os.environ, RGTRIAGE_HOME={home!r}, PYTHONPATH={src!r} + os.pathsep + os.environ.get("PYTHONPATH", ""),
-           PYTHONIOENCODING="utf-8", RGTRIAGE_DURABLE="1")
+# Hermes's own packages (PYTHONPATH) are built for another Python; the engine must not see them.
+env = dict(os.environ, RGTRIAGE_HOME={home!r}, PYTHONPATH={src!r}, PYTHONIOENCODING="utf-8", RGTRIAGE_DURABLE="1")
+env.pop("PYTHONHOME", None)
 proc = subprocess.run([{python!r}, "-m", "rgtriage", "watch", "--min-priority", "P2"], env=env,
                       capture_output=True, text=True, encoding="utf-8", errors="replace")
 sys.stdout.write(proc.stdout)

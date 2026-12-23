@@ -64,6 +64,21 @@ def _settings() -> dict:
     }
 
 
+def _engine_path(env: dict, python: str, src: str) -> dict:
+    """Set the import path for the process that runs the engine.
+
+    Hermes 1.x puts its own packages on PYTHONPATH. They are built for Hermes's Python, so an engine that runs on another
+    interpreter must not see them: its compiled dependencies would fail to load. On Hermes's own interpreter (a
+    marketplace install) that path is where the engine is, so it stays."""
+    if python and python != sys.executable:
+        env.pop("PYTHONHOME", None)
+        env.pop("PYTHONPATH", None)
+    path = [p for p in (src, env.get("PYTHONPATH", "")) if p]
+    if path:
+        env["PYTHONPATH"] = os.pathsep.join(path)
+    return env
+
+
 def _env() -> dict:
     s = _settings()
     env = dict(os.environ)
@@ -71,9 +86,7 @@ def _env() -> dict:
     env["PYTHONIOENCODING"] = "utf-8"
     if s.get('durable'):
         env['RGTRIAGE_DURABLE'] = '1'
-    if s["src"]:
-        env["PYTHONPATH"] = s["src"] + os.pathsep + env.get("PYTHONPATH", "")
-    return env
+    return _engine_path(env, s["python"], s["src"])
 
 
 def _proposals_dir() -> Path:

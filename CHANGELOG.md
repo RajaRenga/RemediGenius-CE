@@ -18,6 +18,9 @@
 - Fix the desk running without its tools, board and file guards after an install next to a running Hermes gateway. The
   gateway read the new profile before the plugin was copied; the installer now makes it load the plugin. If you
   installed an earlier release this way, restart the gateway or run the installer again.
+- Fix every desk command failing with an import error on Hermes 1.x when the engine has its own Python. Hermes 1.x
+  exports the path of its own packages; the plugin, the Knowledge tab, the improve runner and the alert script no longer
+  pass that path to an engine that runs on another interpreter.
 - The installer waits up to 60 seconds for Hermes to answer: its first start after an update is slow.
 - New offline test: the installer, every image pin and the Spot release gate must name the same Hermes version.
 - CI now installs FastAPI, so the dashboard plugin API tests run there instead of being skipped.
