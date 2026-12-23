@@ -21,6 +21,8 @@
 - Fix every desk command failing with an import error on Hermes 1.x when the engine has its own Python. Hermes 1.x
   exports the path of its own packages; the plugin, the Knowledge tab, the improve runner and the alert script no longer
   pass that path to an engine that runs on another interpreter.
+- Fix the Improve tab's jobs and nightly review on a native Hermes 1.x: they replaced the path Hermes's Python needs to find
+  its own modules.
 - The installer waits up to 60 seconds for Hermes to answer: its first start after an update is slow.
 - New offline test: the installer, every image pin and the Spot release gate must name the same Hermes version.
 - CI now installs FastAPI, so the dashboard plugin API tests run there instead of being skipped.

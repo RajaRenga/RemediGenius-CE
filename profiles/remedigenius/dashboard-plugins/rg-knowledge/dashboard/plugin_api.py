@@ -734,7 +734,9 @@ def improve_job(body: dict):
         text_file = root / "jobs" / f"{job}.md"
         text_file.write_text(str(body.get("text") or ""), encoding="utf-8")
         args += ["--text-file", str(text_file), "--method", "consolidate"]
-    env = dict(os.environ, HERMES_HOME=str(_paths()["profile"]), PYTHONPATH=str(HERE.parent), PYTHONIOENCODING="utf-8")
+    # The runner uses Hermes's own Python and modules, which Hermes 1.x may only expose through PYTHONPATH: add, never replace.
+    env = dict(os.environ, HERMES_HOME=str(_paths()["profile"]), PYTHONIOENCODING="utf-8",
+               PYTHONPATH=os.pathsep.join(p for p in (str(HERE.parent), os.environ.get("PYTHONPATH", "")) if p))
     log = (root / "jobs" / f"{job}.log").open("w", encoding="utf-8")
     subprocess.Popen(args, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=str(HERE.parent), start_new_session=True)
     return {"job": job}
@@ -832,7 +834,8 @@ def improve_case(body: dict):
 
 SCHEDULE = '''"""Hermes cron script (no agent): nightly security-desk review for the Improve tab. Prints only when there is news."""
 import os, subprocess, sys
-env = dict(os.environ, HERMES_HOME=%r, PYTHONPATH=%r, PYTHONIOENCODING="utf-8")
+env = dict(os.environ, HERMES_HOME=%r, PYTHONIOENCODING="utf-8",
+           PYTHONPATH=os.pathsep.join(p for p in (%r, os.environ.get("PYTHONPATH", "")) if p))
 p = subprocess.run([sys.executable, "-m", "improve.runner", "nightly", "--settings", %r], env=env, cwd=%r,
                    capture_output=True, text=True, timeout=7200)
 sys.stdout.write(p.stdout[-2000:] if p.returncode == 0 else "Security desk review failed: " + p.stderr[-600:])

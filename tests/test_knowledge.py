@@ -398,3 +398,29 @@ def test_draft_owner_requires_unique_team(tab):
         meta, body = okf.parse(tab._draft_text(concept, "references/lab.md", "lab-model", teams))
         assert meta["remedigenius"] == {"owner_name": "Operations Team"}
         assert "Owned by" not in body
+
+
+def test_improve_job_keeps_the_path_to_hermes_modules(tab, tmp_path, monkeypatch):
+    """Native Hermes 1.x runs a bare Python and exposes its own modules only through PYTHONPATH."""
+    import os
+    started = {}
+    monkeypatch.setenv("PYTHONPATH", "/hermes/modules")
+    monkeypatch.setattr(tab, "_runner_settings", lambda: tmp_path / "settings.json")
+    monkeypatch.setattr(tab, "_improve_paths", lambda: {"root": tmp_path})
+    monkeypatch.setattr(tab.subprocess, "Popen", lambda args, **kw: started.update(kw))
+    tab.improve_job({"reviewer": "owner", "confirm": True, "kind": "evaluate"})
+    assert started["env"]["PYTHONPATH"] == os.pathsep.join([str(tab.HERE.parent), "/hermes/modules"])
+
+
+def test_nightly_review_keeps_the_path_to_hermes_modules(tab, tmp_path, monkeypatch):
+    import os
+    import subprocess
+    import sys
+    (tmp_path / "improve").mkdir()
+    (tmp_path / "improve" / "__init__.py").write_text("")
+    (tmp_path / "improve" / "runner.py").write_text("import os; print(os.environ['PYTHONPATH'])")
+    script = tmp_path / "rg-improve.py"
+    script.write_text(tab.SCHEDULE % ("/profile", str(tmp_path), "settings.json", str(tmp_path)), encoding="utf-8")
+    monkeypatch.setenv("PYTHONPATH", "/hermes/modules")
+    result = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)
+    assert result.stdout.strip() == os.pathsep.join([str(tmp_path), "/hermes/modules"]), result.stderr
