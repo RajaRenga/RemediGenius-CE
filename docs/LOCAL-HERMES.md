@@ -1,7 +1,7 @@
 # Add RemediGenius Community Edition to an existing Hermes
 
 Add a dedicated `remedigenius` profile and reuse your working model configuration. This release targets
-Hermes 0.23.1, and the installer checks that version before changing profiles. On other versions, keep your
+Hermes 1.0.8, and the installer checks that version before changing profiles. On other versions, keep your
 existing Hermes and use the [pinned Docker workstation](WORKSTATION.md). Matching the version isn't a
 clean-install certification; see the validation results and limits.
 
@@ -19,8 +19,8 @@ python -m rgtriage --durable scan
 hermes -p remedigenius chat
 ```
 
-Hermes 0.23.1 executes chat turns in the profile's gateway. Restart that gateway after updating CE's
-plugins or connection settings; changing an environment variable only in a new chat client does not
+Hermes 1.0.8 executes chat turns in the profile's gateway. The installer makes a running gateway load the
+new plugin; start a new chat afterwards. Restart the gateway after changing connection settings; changing an environment variable only in a new chat client does not
 reconfigure an already running gateway. For isolated testing, use a separate Hermes home and its own
 gateway. Do not point a second gateway at the same home.
 

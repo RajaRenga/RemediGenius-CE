@@ -1,11 +1,11 @@
 # Serving RemediGenius through native Hermes interfaces
 
-CE targets Hermes 0.23.1. The native interfaces below keep the existing agent and CE architecture.
+CE targets Hermes 1.0.8. The native interfaces below keep the existing agent and CE architecture.
 No endpoint was enabled or exposed during this review.
 
 ## Community workflow recipe
 
-Use the pinned 0.23.1 native HTTP implementation with a dedicated
+Use the pinned 1.0.8 native HTTP implementation with a dedicated
 `remedigenius` gateway/profile, `platform_toolsets.api_server: [skills, clarify, file, rg_triage]`, and
 an environment-injected `API_SERVER_KEY`. Set `API_SERVER_ENABLED=true`. Keep the default loopback binding
 on a host. In a container, binding to `0.0.0.0` internally requires publishing the port to host **127.0.0.1**
@@ -17,7 +17,7 @@ mode for a dedicated gateway, not a CE server. Stop that profile's existing gate
 gateways require profile-scoped secrets: a process-level key must not be assumed to authenticate another
 profile. That multiplexed setup is not the tested community recipe.
 
-The 0.23.1 Docker image supervises `gateway run` with s6. For an intentionally separate foreground
+The 1.0.8 Docker image supervises `gateway run` with s6. For an intentionally separate foreground
 test gateway inside that container, set `HERMES_GATEWAY_NO_SUPERVISE=1`; otherwise the command delegates
 to the container supervisor rather than starting the isolated listener. Leave normal CE container
 supervision enabled. Do not run two gateways against the same Hermes home.
@@ -54,7 +54,7 @@ does not publish this port. Exposure is a separate decision, not required for th
 
 Hermes offers the official `mcp-serve` plugin: `hermes plugins install mcp-serve`, then
 `hermes -p <profile> mcp-serve`. It serves over stdio. The plugin requires Hermes >=0.22.0;
-CE's pinned 0.23.1 meets that prerequisite. Installing it is optional, not part of the CE boot path.
+CE's pinned 1.0.8 meets that prerequisite. Installing it is optional, not part of the CE boot path.
 
 Its documented surface lists/reads conversations, polls events, sends through connected messaging channels
 and handles approvals. Optional `--tools` exposes a fixed allowlist of Hermes capabilities. That list does

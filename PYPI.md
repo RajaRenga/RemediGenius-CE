@@ -19,7 +19,7 @@ pip install remedigenius-community
 ```
 
 Then pick a path in the [quickstart](https://github.com/RajaRenga/RemediGenius-CE/blob/main/docs/QUICKSTART.md):
-a Docker workstation on your laptop, an existing Hermes 0.23.1 install, or your own AWS account.
+a Docker workstation on your laptop, an existing Hermes 1.0.8 install, or your own AWS account.
 The first step in every path is connecting scoped, read-only AWS access.
 
 ## What the desk does
@@ -48,6 +48,6 @@ often. Selected findings and chat go to the model provider you configure.
 - [Prompt pack](https://github.com/RajaRenga/RemediGenius-CE/blob/main/docs/PROMPTS.md)
 - [Issues and discussions](https://github.com/RajaRenga/RemediGenius-CE/issues)
 - [Changelog](https://github.com/RajaRenga/RemediGenius-CE/blob/main/CHANGELOG.md)
-- [Release validation](https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.2/VALIDATION.md)
+- [Release validation](https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.4/VALIDATION.md)
 
 Apache-2.0, provided as-is.

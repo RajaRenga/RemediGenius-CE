@@ -60,6 +60,21 @@ def sha(text: str) -> str:
 
 # ------------------------------------------------------------------ desk access
 
+def _engine_path(env: dict, python: str, src: str) -> dict:
+    """Set the import path for the process that runs the engine.
+
+    Hermes 1.x puts its own packages on PYTHONPATH. They are built for Hermes's Python, so an engine that runs on another
+    interpreter must not see them: its compiled dependencies would fail to load. On Hermes's own interpreter (a
+    marketplace install) that path is where the engine is, so it stays."""
+    if python and python != sys.executable:
+        env.pop("PYTHONHOME", None)
+        env.pop("PYTHONPATH", None)
+    path = [p for p in (src, env.get("PYTHONPATH", "")) if p]
+    if path:
+        env["PYTHONPATH"] = os.pathsep.join(path)
+    return env
+
+
 class Desk:
     """The desk's rgtriage commands: over its Unix socket (containers) or a local interpreter (development, tests)."""
 
@@ -81,8 +96,7 @@ class Desk:
             env = dict(os.environ, PYTHONIOENCODING="utf-8")
             if self.home:
                 env["RGTRIAGE_HOME"] = self.home
-            if self.src:
-                env["PYTHONPATH"] = self.src + os.pathsep + env.get("PYTHONPATH", "")
+            _engine_path(env, self.python, self.src)
             proc = subprocess.run([self.python, "-m", "rgtriage", *args], capture_output=True, text=True, encoding="utf-8",
                                   errors="replace", timeout=timeout, env=env)
             rc, out, err = proc.returncode, proc.stdout, proc.stderr

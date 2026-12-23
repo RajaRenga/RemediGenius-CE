@@ -17,7 +17,7 @@ those features. These documents do not certify a new release or extend the earli
 
 | Option | Good starting point | Dependencies and boundary |
 | --- | --- | --- |
-| [Existing Hermes](LOCAL-HERMES.md) | You already run Hermes and want a dedicated profile | Hermes **0.23.1**, a separate desk Python environment, AWS profile and local durable storage. Desk subprocess and Hermes share the user's credential environment. |
+| [Existing Hermes](LOCAL-HERMES.md) | You already run Hermes and want a dedicated profile | Hermes **1.0.8**, a separate desk Python environment, AWS profile and local durable storage. Desk subprocess and Hermes share the user's credential environment. |
 | [Docker workstation](WORKSTATION.md) | Local trial with a container boundary | Docker Desktop/Linux containers, pinned image, desk runtime and persistent local storage. Keep the workstation and gateway running for background work. |
 | [AWS Spot](../deploy/aws-single/README.md) | An always-available private desk while compute is enabled | One EC2 Spot instance, S3, Glue, IAM, SSM, outbound network access, model configuration; Terraform provisions the stack. |
 
@@ -26,7 +26,7 @@ It does not require a separate agent in every AWS account, a Kubernetes cluster,
 database server. PyIceberg and Arrow run in the desk process. The standard EC2 deployment also configures
 managed AWS MCP investigation and bounded Athena reports; collection and fact commits do not depend on Athena.
 
-Use the pinned versions supplied by the matching release: Hermes 0.23.1, PyIceberg 0.12.0 and
+Use the pinned versions supplied by the matching release: Hermes 1.0.8, PyIceberg 0.12.0 and
 PyArrow 23.0.1. A model is needed for conversational investigation, but `doctor` and deterministic
 collection can run without one. The CE installer does not enable paid AWS security services for you.
 

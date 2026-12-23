@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -29,7 +30,7 @@ from pathlib import Path
 import boto3
 
 REPO = Path(__file__).resolve().parents[1]
-HERMES_IMAGE = "nousresearch/hermes-agent:v0.23.1@sha256:276d44685c65c0cb2a25f190b63c65c8906f9dc76486fb1c05ae71b5826bda08"
+HERMES_IMAGE = "nousresearch/hermes-agent:v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0"
 DESK_IMAGE = "remedigenius-ce-desk:local"
 DESK, HERMES = "remedigenius-ce-desk", "remedigenius-ce-hermes"
 VOLUMES = {"hermes": "remedigenius-ce-hermes", "desk": "remedigenius-ce-state", "socket": "remedigenius-ce-socket",
@@ -245,12 +246,25 @@ print(reply.get("stdout", "") if reply.get("rc") == 0 else "rgtriage watch faile
 '''
 
 
+def drop_engine_dependency(plugin: Path) -> None:
+    """Remove `python_dependencies` from an installed copy of the rg-triage manifest.
+
+    The desk container runs the engine; the Hermes container only talks to its socket.
+    Hermes 1.x resolves the dependencies of every enabled plugin into its own environment before it enables any
+    plugin, so leaving the block in place pulls the engine into Hermes and makes the install depend on PyPI.
+    The published plugin keeps it: a marketplace install has no other engine."""
+    manifest = plugin / "plugin.yaml"
+    text = manifest.read_text(encoding="utf-8")
+    manifest.write_text(re.sub(r"(?m)^python_dependencies:\n(?:[ \t]+-.*(?:\n|\Z))+", "", text), encoding="utf-8")
+
+
 def seed_config(args) -> Path:
     """Profile package with the model block filled in (or removed, so Hermes asks for a model)."""
     package = args.data / "package"
     if package.exists():
         shutil.rmtree(package)
     shutil.copytree(REPO / "profiles/remedigenius", package, ignore=shutil.ignore_patterns("__pycache__", "local.json"))
+    drop_engine_dependency(package / "plugins/rg-triage")
     config = package / "config.yaml"
     text = config.read_text(encoding="utf-8")
     if os.environ.get("REMEDIGENIUS_MODEL_KEY") and args.model_base_url:

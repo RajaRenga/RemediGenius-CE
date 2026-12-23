@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 
 import yaml
@@ -28,12 +29,13 @@ import yaml
 REPO = Path(__file__).resolve().parents[1]
 SOURCE = REPO / "profiles" / "remedigenius"
 TOOLSETS = ["skills", "clarify", "file", "rg_triage"]
-SUPPORTED_HERMES = "0.23.1"
+SUPPORTED_HERMES = "1.0.8"
 WATCH_SCRIPT = '''"""Hermes cron script: print new P1/P2 security findings; print nothing when there is nothing new."""
 import os, subprocess, sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-env = dict(os.environ, RGTRIAGE_HOME={home!r}, PYTHONPATH={src!r} + os.pathsep + os.environ.get("PYTHONPATH", ""),
-           PYTHONIOENCODING="utf-8", RGTRIAGE_DURABLE="1")
+# Hermes's own packages (PYTHONPATH) are built for another Python; the engine must not see them.
+env = dict(os.environ, RGTRIAGE_HOME={home!r}, PYTHONPATH={src!r}, PYTHONIOENCODING="utf-8", RGTRIAGE_DURABLE="1")
+env.pop("PYTHONHOME", None)
 proc = subprocess.run([{python!r}, "-m", "rgtriage", "watch", "--min-priority", "P2"], env=env,
                       capture_output=True, text=True, encoding="utf-8", errors="replace")
 sys.stdout.write(proc.stdout)
@@ -64,7 +66,7 @@ def preflight(hermes: str, profile: str) -> None:
         raise SystemExit("Choose a dedicated profile name (letters, digits, hyphen or underscore), not default.")
     try:
         result = subprocess.run([hermes, "--version"], capture_output=True, text=True,
-                                encoding="utf-8", errors="replace", timeout=20)
+                                encoding="utf-8", errors="replace", timeout=60)  # the first start after an update is slow
     except (OSError, subprocess.TimeoutExpired):
         raise SystemExit("Cannot run Hermes. Supply --hermes PATH or use docs/WORKSTATION.md.") from None
     version = re.search(r"^Hermes(?: Agent)?(?: version)?\s+v?(\d+\.\d+\.\d+(?:[-+][\w.]+)?)(?![\w.])",
@@ -79,6 +81,18 @@ def preflight(hermes: str, profile: str) -> None:
         raise SystemExit("Missing desk dependencies: " + ", ".join(missing) + ". Run: python -m pip install -e .")
     print(f"Preflight passed: Hermes {SUPPORTED_HERMES}, desk dependencies available. "
           "AWS access, model access and runtime behavior have not been checked.")
+
+
+def drop_engine_dependency(plugin: Path) -> None:
+    """Remove `python_dependencies` from an installed copy of the rg-triage manifest.
+
+    The plugin runs the engine with this installer's Python (local.json), never with Hermes's.
+    Hermes 1.x resolves the dependencies of every enabled plugin into its own environment before it enables any
+    plugin, so leaving the block in place pulls the engine into Hermes and makes the install depend on PyPI.
+    The published plugin keeps it: a marketplace install has no other engine."""
+    manifest = plugin / "plugin.yaml"
+    text = manifest.read_text(encoding="utf-8")
+    manifest.write_text(re.sub(r"(?m)^python_dependencies:\n(?:[ \t]+-.*(?:\n|\Z))+", "", text), encoding="utf-8")
 
 
 def merge_config(path: Path, model_from_template: bool) -> None:
@@ -115,6 +129,34 @@ def merge_config(path: Path, model_from_template: bool) -> None:
     streaming.update(template["streaming"])
     current["streaming"] = streaming
     path.write_text(yaml.safe_dump(current, sort_keys=False, allow_unicode=True), encoding="utf-8")
+
+
+def activate_plugin(hermes: str, profile: str, config: Path) -> None:
+    """Make a Hermes gateway that is already running load the plugin just copied.
+
+    Such a gateway serves `hermes chat` too, and it reads a profile's plugins once: when the profile appears, before the
+    plugin is there. The desk would then answer without its tools, its board and its file guards. Hermes reloads only
+    when a plugin changes from disabled to enabled. That also adds the desk's toolset to every chat platform in the
+    profile, so the configuration this installer wrote is put back afterwards."""
+    written = config.read_bytes()
+    try:
+        run([hermes, "-p", profile, "plugins", "disable", "rg-triage"])
+        enabled = run([hermes, "-p", profile, "plugins", "enable", "rg-triage"])
+    finally:
+        config.write_bytes(written)
+    if enabled.returncode:
+        raise RuntimeError("Hermes could not enable the rg-triage plugin; installation is incomplete. Do not use the desk "
+                           f"before this is fixed. {enabled.stdout[-300:]} {enabled.stderr[-300:]}")
+
+
+def record_installation_id(config: Path) -> None:
+    """Give a new installation its own identity. Storage recovery refuses an empty cache without one, because it could
+    not tell this installation's catalog from somebody else's; the id also lets a lost cache be rebuilt later."""
+    text = config.read_text(encoding="utf-8")
+    if (yaml.safe_load(text) or {}).get("storage"):
+        return
+    config.write_text(text.rstrip("\n") + "\n\n# Durable history on this computer. Keep the id: it ties the stored history to this installation.\n"
+                      f"storage:\n  profile: local\n  installation_id: local-{uuid.uuid4().hex[:12]}\n", encoding="utf-8")
 
 
 def initialize_storage(home: Path) -> None:
@@ -192,6 +234,7 @@ def main() -> None:
     if plugin_dest.exists():
         shutil.rmtree(plugin_dest)
     shutil.copytree(SOURCE / "plugins" / "rg-triage", plugin_dest, ignore=shutil.ignore_patterns("__pycache__", "local.json"))
+    drop_engine_dependency(plugin_dest)
     home = Path(args.rgtriage_home).expanduser()
     home.mkdir(parents=True, exist_ok=True)
     (home / "proposals").mkdir(exist_ok=True)
@@ -238,6 +281,7 @@ def main() -> None:
         if result.returncode:
             sys.exit("AWS configuration initialization failed; installation is incomplete. Check your AWS "
                      "profile/login, then retry with --aws-profile and --region. No scan has run.")
+        record_installation_id(home / "triage.yaml")
         print(f"  AWS configuration: {home / 'triage.yaml'}")
     else:
         print(f"  keeping existing {home / 'triage.yaml'}")
@@ -247,6 +291,12 @@ def main() -> None:
     except RuntimeError as exc:
         sys.exit(str(exc))
     print("  durable storage initialized/recovered; no AWS scan was started")
+
+    try:
+        activate_plugin(args.hermes, args.profile, profile_home / "config.yaml")
+    except RuntimeError as exc:
+        sys.exit(str(exc))
+    print("  rg-triage enabled; a running Hermes gateway has loaded it")
 
     print(f"""
 Done{' (new profile)' if created else ''}.

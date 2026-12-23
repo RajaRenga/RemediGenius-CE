@@ -91,6 +91,21 @@ def _actor(name: str | None) -> str:
 
 # ------------------------------------------------------------------ the desk
 
+def _engine_path(env: dict, python: str, src: str) -> dict:
+    """Set the import path for the process that runs the engine.
+
+    Hermes 1.x puts its own packages on PYTHONPATH. They are built for Hermes's Python, so an engine that runs on another
+    interpreter must not see them: its compiled dependencies would fail to load. On Hermes's own interpreter (a
+    marketplace install) that path is where the engine is, so it stays."""
+    if python and python != sys.executable:
+        env.pop("PYTHONHOME", None)
+        env.pop("PYTHONPATH", None)
+    path = [p for p in (src, env.get("PYTHONPATH", "")) if p]
+    if path:
+        env["PYTHONPATH"] = os.pathsep.join(path)
+    return env
+
+
 def _desk(args: list[str], timeout: int = 180) -> str:
     s = _settings()
     if s.get("socket"):
@@ -113,8 +128,7 @@ def _desk(args: list[str], timeout: int = 180) -> str:
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
         if s.get("home"):
             env["RGTRIAGE_HOME"] = s["home"]
-        if s.get("src"):
-            env["PYTHONPATH"] = s["src"] + os.pathsep + env.get("PYTHONPATH", "")
+        _engine_path(env, s.get("python") or "", s.get("src") or "")
         try:
             proc = subprocess.run([s.get("python") or sys.executable, "-m", "rgtriage", *args], capture_output=True, text=True,
                                   encoding="utf-8", errors="replace", timeout=timeout, env=env)
@@ -720,7 +734,9 @@ def improve_job(body: dict):
         text_file = root / "jobs" / f"{job}.md"
         text_file.write_text(str(body.get("text") or ""), encoding="utf-8")
         args += ["--text-file", str(text_file), "--method", "consolidate"]
-    env = dict(os.environ, HERMES_HOME=str(_paths()["profile"]), PYTHONPATH=str(HERE.parent), PYTHONIOENCODING="utf-8")
+    # The runner uses Hermes's own Python and modules, which Hermes 1.x may only expose through PYTHONPATH: add, never replace.
+    env = dict(os.environ, HERMES_HOME=str(_paths()["profile"]), PYTHONIOENCODING="utf-8",
+               PYTHONPATH=os.pathsep.join(p for p in (str(HERE.parent), os.environ.get("PYTHONPATH", "")) if p))
     log = (root / "jobs" / f"{job}.log").open("w", encoding="utf-8")
     subprocess.Popen(args, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=str(HERE.parent), start_new_session=True)
     return {"job": job}
@@ -818,7 +834,8 @@ def improve_case(body: dict):
 
 SCHEDULE = '''"""Hermes cron script (no agent): nightly security-desk review for the Improve tab. Prints only when there is news."""
 import os, subprocess, sys
-env = dict(os.environ, HERMES_HOME=%r, PYTHONPATH=%r, PYTHONIOENCODING="utf-8")
+env = dict(os.environ, HERMES_HOME=%r, PYTHONIOENCODING="utf-8",
+           PYTHONPATH=os.pathsep.join(p for p in (%r, os.environ.get("PYTHONPATH", "")) if p))
 p = subprocess.run([sys.executable, "-m", "improve.runner", "nightly", "--settings", %r], env=env, cwd=%r,
                    capture_output=True, text=True, timeout=7200)
 sys.stdout.write(p.stdout[-2000:] if p.returncode == 0 else "Security desk review failed: " + p.stderr[-600:])

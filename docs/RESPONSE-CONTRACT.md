@@ -37,7 +37,7 @@ bounded evidence reads and the operator's incident process.
 
 The hook's state is scoped to one session and turn and is not a new persistent data store. Final transformation
 does no I/O; the evidence read occurs after the tool call. The pinned Hermes runtime transforms the answer
-before persisting its final assistant message. CE pins Hermes 0.23.1 and registers this hook with
+before persisting its final assistant message. CE pins Hermes 1.0.8 and registers this hook with
 `hold_stream=True`: Hermes holds draft replies, suppresses interim commentary and retains the hook set
 for the turn even if plugins reload. If no transform succeeds and one fails, Hermes withholds the reply.
 The CE installer and EC2 profile synchronization also disable draft streaming and reasoning display
