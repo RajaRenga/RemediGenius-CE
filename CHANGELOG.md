@@ -15,6 +15,9 @@
   plugin keeps the dependency, which a marketplace install needs.
 - Fix the first install into an existing Hermes stopping at "installation id is not configured". The installer now gives
   a new installation its own id in `triage.yaml`; an existing configuration is left as it is.
+- Fix the desk running without its tools, board and file guards after an install next to a running Hermes gateway. The
+  gateway read the new profile before the plugin was copied; the installer now makes it load the plugin. If you
+  installed an earlier release this way, restart the gateway or run the installer again.
 - The installer waits up to 60 seconds for Hermes to answer: its first start after an update is slow.
 - New offline test: the installer, every image pin and the Spot release gate must name the same Hermes version.
 - CI now installs FastAPI, so the dashboard plugin API tests run there instead of being skipped.

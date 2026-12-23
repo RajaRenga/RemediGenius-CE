@@ -173,3 +173,24 @@ def test_fresh_install_config_can_initialize_storage(installer, tmp_path, monkey
     repo = repository.Repository.open()
     assert repo.cache.installation_id() == yaml.safe_load(written)["storage"]["installation_id"]
     repo.close()
+
+
+@pytest.mark.parametrize("code", [0, 1])
+def test_activation_reloads_a_running_gateway_and_keeps_our_config(installer, tmp_path, monkeypatch, code):
+    config = tmp_path / "config.yaml"
+    config.write_text("platform_toolsets:\n  cli: [rg_triage]\n  whatsapp: [hermes-whatsapp]\n", encoding="utf-8")
+    before, calls = config.read_bytes(), []
+
+    def fake(cmd, **kwargs):
+        calls.append(cmd[1:])
+        config.write_text("changed by hermes", encoding="utf-8")
+        return subprocess.CompletedProcess(cmd, code if "enable" in cmd else 0, "", "boom")
+    monkeypatch.setattr(installer, "run", fake)
+    if code:
+        with pytest.raises(RuntimeError, match="could not enable"):
+            installer.activate_plugin("hermes", "remedigenius", config)
+    else:
+        installer.activate_plugin("hermes", "remedigenius", config)
+    # Hermes reloads plugins only on a disabled -> enabled change, always for the named profile.
+    assert calls == [["-p", "remedigenius", "plugins", action, "rg-triage"] for action in ("disable", "enable")]
+    assert config.read_bytes() == before

@@ -130,6 +130,24 @@ def merge_config(path: Path, model_from_template: bool) -> None:
     path.write_text(yaml.safe_dump(current, sort_keys=False, allow_unicode=True), encoding="utf-8")
 
 
+def activate_plugin(hermes: str, profile: str, config: Path) -> None:
+    """Make a Hermes gateway that is already running load the plugin just copied.
+
+    Such a gateway serves `hermes chat` too, and it reads a profile's plugins once: when the profile appears, before the
+    plugin is there. The desk would then answer without its tools, its board and its file guards. Hermes reloads only
+    when a plugin changes from disabled to enabled. That also adds the desk's toolset to every chat platform in the
+    profile, so the configuration this installer wrote is put back afterwards."""
+    written = config.read_bytes()
+    try:
+        run([hermes, "-p", profile, "plugins", "disable", "rg-triage"])
+        enabled = run([hermes, "-p", profile, "plugins", "enable", "rg-triage"])
+    finally:
+        config.write_bytes(written)
+    if enabled.returncode:
+        raise RuntimeError("Hermes could not enable the rg-triage plugin; installation is incomplete. Do not use the desk "
+                           f"before this is fixed. {enabled.stdout[-300:]} {enabled.stderr[-300:]}")
+
+
 def record_installation_id(config: Path) -> None:
     """Give a new installation its own identity. Storage recovery refuses an empty cache without one, because it could
     not tell this installation's catalog from somebody else's; the id also lets a lost cache be rebuilt later."""
@@ -272,6 +290,12 @@ def main() -> None:
     except RuntimeError as exc:
         sys.exit(str(exc))
     print("  durable storage initialized/recovered; no AWS scan was started")
+
+    try:
+        activate_plugin(args.hermes, args.profile, profile_home / "config.yaml")
+    except RuntimeError as exc:
+        sys.exit(str(exc))
+    print("  rg-triage enabled; a running Hermes gateway has loaded it")
 
     print(f"""
 Done{' (new profile)' if created else ''}.
