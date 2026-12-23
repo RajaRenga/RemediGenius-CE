@@ -14,7 +14,7 @@ each issue, and drafts fixes for you to review. It reads your account; it never 
 Built for the platform or DevOps lead who owns the security queue, and for the founder or CTO keeping an
 account clean without a dedicated security team.
 
-**[Quickstart](docs/QUICKSTART.md)** · **[Get started](START-HERE.md)** · **[Prompt pack](docs/PROMPTS.md)** · **[Download v0.9.2](https://github.com/RajaRenga/RemediGenius-CE/releases/tag/v0.9.2)**
+**[Quickstart](docs/QUICKSTART.md)** · **[Get started](START-HERE.md)** · **[Prompt pack](docs/PROMPTS.md)** · **[Download v0.9.4](https://github.com/RajaRenga/RemediGenius-CE/releases/tag/v0.9.4)**
 
 ## How it fits your setup
 
@@ -39,7 +39,7 @@ it did, and a coverage line that says what was and wasn't read. Account ids, ARN
 The same board, scrolling from the queue down to the coverage matrix. You drive it by asking questions in
 chat, and the [prompt pack](docs/PROMPTS.md) is a good place to start. Identifiers are redacted.
 [More stills and the coverage report](docs/TUTORIAL.md) ·
-[v0.9.2 fresh-Spot validation](https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.2/VALIDATION.md)
+[v0.9.4 fresh-Spot validation](https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.4/VALIDATION.md)
 
 ## What you can ask it
 
@@ -80,22 +80,20 @@ Collection reads Security Hub (including exposure findings), GuardDuty, Inspecto
 Config, CloudWatch alarms and AWS Health. What you get depends on the services, regions and permissions you've
 enabled. [Multi-account guide](docs/MULTI-ACCOUNT.md) · [Permission flow](docs/PERMISSIONS.md)
 
-## What's new in v0.9.2
+## What's new in v0.9.4
 
-- Sample queries where you type: the chat composer now suggests real triage questions ("what needs my attention?",
-  "who can assume this role?", "propose a fix for this issue") instead of generic coding prompts, and asking
-  "what can I do?" answers with examples.
-- A bigger [prompt pack](docs/PROMPTS.md): about 40 sample requests in eight groups, each exercised on a live installation.
-- Consistent multi-account setup: one runtime-identity table and the exact workstation caller grant, aligned across
-  the access guides and the onboarding skill.
-- Tighter answers: an account CE can't read is reported as "cause unverified" (a denial doesn't prove a missing
-  role), and organization facts are labelled Observed or Inferred.
+- Runs on Hermes 1.0.8. The Spot and workstation installs pin it by image digest, and an existing Hermes needs that
+  version. The marketplace plugin works on Hermes 0.23.1 and later.
+- Installing into an existing Hermes 1.x works from a clean start: storage is initialized, a running gateway loads the
+  desk with its tools and file guards, and the engine no longer picks up Hermes's own Python packages.
+- From v0.9.3: Terraform validation asks for approval first and installs only providers that the module already locks
+  or that you have vetted.
 
 The release passed 65 checks on a fresh cold-boot Linux/amd64 Spot stack: boot, version, plugins and skills, a real
 first scan, S3/Iceberg evidence hashes, Athena reports, the security boundaries, and authenticated browser checks of
 the Knowledge, GitHub and Dashboard tabs. The agent's answer to "hi" was recorded. The released artifacts are
 checksum-verified.
-[Final results and limits](https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.2/VALIDATION.md) ·
+[Final results and limits](https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.4/VALIDATION.md) ·
 [Changelog](CHANGELOG.md) · [Upgrade guide](docs/UPGRADING.md)
 
 ## Your compute, your evidence

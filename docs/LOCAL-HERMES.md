@@ -19,8 +19,8 @@ python -m rgtriage --durable scan
 hermes -p remedigenius chat
 ```
 
-Hermes 1.0.8 executes chat turns in the profile's gateway. Restart that gateway after updating CE's
-plugins or connection settings; changing an environment variable only in a new chat client does not
+Hermes 1.0.8 executes chat turns in the profile's gateway. The installer makes a running gateway load the
+new plugin; start a new chat afterwards. Restart the gateway after changing connection settings; changing an environment variable only in a new chat client does not
 reconfigure an already running gateway. For isolated testing, use a separate Hermes home and its own
 gateway. Do not point a second gateway at the same home.
 
