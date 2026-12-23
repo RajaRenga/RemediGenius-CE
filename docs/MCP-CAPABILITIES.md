@@ -83,7 +83,7 @@ excluded from checkpoints. Disabled and custom connections are preserved.
 ## Validation limits
 
 Managed account reads and bounded Athena reports have deployment checks (see the
-[release validation](https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.1/VALIDATION.md)).
+[v0.9.1 release validation](https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.1/VALIDATION.md)).
 Public documentation retrieval does not certify authenticated document providers. Each provider requires its own
 sign-in, selected-content retrieval and provenance checks. Tool availability is not evidence of complete account
 coverage. Long-duration credential expiry, large-result pagination and forced scan-cap exhaustion remain unverified.

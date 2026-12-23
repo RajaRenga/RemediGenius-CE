@@ -8,10 +8,9 @@ Start with the [interactive diagram index](diagrams/user-reference/index.html). 
 to open them locally; GitHub's source viewer does not run the diagrams. Each diagram has editable JSON
 and source references pinned to the implementation it describes.
 
-**Version scope:** this reference describes development commit `dcc2abd` after v0.9.0. The existing
-compute/storage architecture is already released; the expanded regional/delegated coverage and
-`prepare_access.py` onboarding packet are newer work. Use the matching checkout and templates for
-those features. These documents do not certify a new release or extend the earlier live-test results.
+**Version scope:** this reference applies to v0.9.1 and later, including the regional and delegated coverage
+and the `prepare_access.py` onboarding packet. Use the code and templates from the same release. What was
+tested live is recorded in each release's `VALIDATION.md`, not here.
 
 ## 1. Choose where to run it
 

@@ -260,7 +260,7 @@ The contract is CE-01. The rest of the release fills it in; this table is update
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [SCHEMA.md](SCHEMA.md) · [RECOVERY.md](RECOVERY.md) ·
 [DATA-FLOW.md](DATA-FLOW.md) · [LIMITS.md](LIMITS.md) · [IAM.md](IAM.md) · [UPGRADING.md](UPGRADING.md).
 
-## Complete-view publication and retention (post-v0.9.0)
+## Complete-view publication and retention (v0.9.1 and later)
 
 `current_scan` atomically publishes a versioned descriptor after its referenced finding/coverage snapshots
 exist and reconstruct successfully. The descriptor preserves grouping and scan metadata that cannot be inferred

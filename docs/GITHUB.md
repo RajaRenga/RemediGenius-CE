@@ -24,8 +24,8 @@ Open the console and click the **GitHub** tab, next to Knowledge. Everything hap
 Steps 2 and 3 are your consent on github.com; nothing secret is shown or copied. GitHub sends the App's key straight to the desk service on
 the host, never to the browser, the dashboard process or the agent. The page is for people only: the agent can't connect, change or
 disconnect GitHub (ask it to, and it points you to this tab). If the repository has no development branch yet, the page shows the one
-command an administrator runs, with their own login, to create it. If it has no protections, apply
-[`deploy/github`](../deploy/github/README.md) as a repository administrator and press **Check protection now**.
+command an administrator runs, with their own login, to create it. If it has no protections, a repository
+administrator [adds them on GitHub](#protections-to-set-on-github), then press **Check protection now**.
 
 ## Set it up from the command line (alternative)
 
@@ -53,7 +53,22 @@ use flags: `sudo rgdesk github setup --repo OWNER/NAME --base dev --reviewer LOG
 Finishing setup isn't proof that it works. The last lines say whether pull requests can be created; the first real PR is the real test.
 
 If the repository has no development branch yet, setup prints the one command an administrator runs with their own login to create it.
-If it has no protections, apply [`deploy/github`](../deploy/github/README.md) as a repository administrator, then `sudo rgdesk github verify`.
+If it has no protections, a repository administrator [adds them on GitHub](#protections-to-set-on-github), then run `sudo rgdesk github verify`.
+
+### Protections to set on GitHub
+
+In the repository, open **Settings → Rules → Rulesets → New branch ruleset**, set it to **Active**, and target both your development
+branch and your default (production) branch. Branch protection rules work too.
+
+| Setting | Needed for pull requests |
+|---|---|
+| Require a pull request before merging, with at least 1 required approval | Yes |
+| Block force pushes | Yes |
+| Restrict deletions | Yes |
+| Dismiss stale approvals when new commits are pushed, or require approval of the most recent push | Recommended (shown as a warning) |
+| Require status checks to pass | Recommended (shown as a warning) |
+
+Don't add the RemediGenius App to the bypass list.
 
 ### The four states
 

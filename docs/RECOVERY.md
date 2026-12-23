@@ -10,7 +10,7 @@ Exactly one desk process may own a cache and commit loop for a namespace. The de
 (`desk.sqlite3.lock`) at startup; a second process fails with the owner PID instead of writing. Stop the old desk
 before replacing an instance. There is no distributed leader election and no active-active mode.
 
-## Complete committed view (post-v0.9.0)
+## Complete committed view (v0.9.1 and later)
 
 Compute remains disposable. The `current_scan` Iceberg table is the atomic publication point for a complete
 serving generation. It contains one versioned descriptor: original scan time, installation identity,
@@ -100,7 +100,7 @@ unavailable, never a successful empty result. Repair using the shipped
 
 Verify both a guarded AWS read and all four analytics reports after recovery, not just service health.
 The November candidate passed this check after replacing the live lab instance (see the
-[release validation](https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.1/VALIDATION.md)).
+[v0.9.1 release validation](https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.1/VALIDATION.md)).
 Query results are disposable in `analytics-results/`; the Iceberg warehouse remains the evidence authority.
 
 ## S3 or Glue outage

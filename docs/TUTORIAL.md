@@ -3,7 +3,8 @@
 These captures come from the released v0.9.1 installation running on a live AWS account (Hermes 0.23.1, pinned by
 image digest), after a real scan of the account's security services. Account ids, ARNs, role names and bucket
 names are redacted to the documentation's example values. They show what RemediGenius produces, not a guarantee
-of complete coverage or of model reliability.
+of complete coverage or of model reliability. The current release runs on Hermes 1.0.8, so Hermes's own screens can
+look different.
 
 ## The attention board
 
@@ -44,7 +45,7 @@ Investigation is bounded and read-only. Fixes are proposals you review and apply
 A screenshot isn't live-AWS acceptance evidence for your account, and it isn't a model-reliability guarantee.
 Coverage depends on the services, regions and permissions you enable. The release's own fresh-Spot validation
 record, including what wasn't tested, is
-[VALIDATION.md](https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.1/VALIDATION.md).
+[VALIDATION.md](https://github.com/RajaRenga/RemediGenius-CE/releases/download/v0.9.4/VALIDATION.md).
 
 ---
 

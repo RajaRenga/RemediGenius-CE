@@ -33,6 +33,10 @@ Already running Hermes 1.0.8? Start with [docs/LOCAL-HERMES.md](docs/LOCAL-HERME
 reuse your model configuration, connect an AWS profile and run the first scan. On other versions, the pinned
 Docker workstation runs alongside your existing install without changing it.
 
+Only want triage inside the Hermes you already use? On Hermes 0.23.1 or later, run
+`hermes plugins install remedigenius` and ask `/triage`. It leaves out the dedicated profile and the CE dashboard tabs;
+see the [plugin guide](profiles/remedigenius/plugins/rg-triage/README.md).
+
 ## What "ready" means
 
 - The dashboard opens on the `remedigenius` profile with a model configured.

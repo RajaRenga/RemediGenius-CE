@@ -14,6 +14,11 @@
 | Spot instance never becomes ready | `aws ssm start-session` to the instance, then `cloud-init status` and `tail /var/log/cloud-init-output.log`. |
 | Checkpoint log says `REFUSED … DIVERGED` | The home does not descend from the latest checkpoint (for example, a restore failed). Restore first; only use `rgtriage durable checkpoint --force` if you intend to discard the stored state. |
 | `terraform validate` fails while downloading the provider | A transient network error from releases.hashicorp.com; retry. The desk caches providers afterwards. |
+| Installer says the Hermes version does not match | v0.9.4 needs Hermes 1.0.8 for an existing Hermes: `hermes update --backup`, then `hermes --version`. To stay on another version, use the [Docker workstation](WORKSTATION.md) or the marketplace plugin. |
+| Existing Hermes: the desk has no board or no `rg_triage` tool | The running gateway read the profile before the plugin was there. Rerun `tools/install_local_hermes.py` from v0.9.4 or restart that gateway, then start a new chat. |
+| Existing Hermes 1.x: desk commands fail with an import error (for example `pydantic_core`) | Releases before v0.9.4 passed Hermes's own Python packages to the engine. Upgrade to v0.9.4 and rerun the installer. |
+| Existing Hermes 1.x: Improve jobs or the nightly review stop at once with a missing Hermes module | Fixed in v0.9.4; rerun the installer. |
+| "installation id is not configured" on a first install | Fixed in v0.9.4; rerun the installer. |
 | `/triage` in `hermes -z` one-shot mode goes to the model | Slash commands are handled in interactive chat and gateways only. |
 
 Diagnostics:
